@@ -45,7 +45,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased custom-scrollbar">
+<body class="min-h-screen flex flex-col font-sans antialiased custom-scrollbar overflow-x-hidden">
 
     <!-- Top Announcement Banner -->
     <div class="bg-blue-600 text-white text-xs md:text-sm py-2 px-4 text-center font-medium shadow-md flex justify-center items-center gap-2">
@@ -283,7 +283,7 @@
             </section>
 
             <!-- Calculator Selector Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                 <!-- Calculator 1: Mall Calculator -->
                 <button type="button" id="select-calc-mall" class="text-left p-4 rounded-xl bg-slate-900 border-2 border-blue-500 shadow-lg shadow-blue-500/10 transition-all flex items-start gap-3.5">
                     <div class="w-10 h-10 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg shrink-0 mt-0.5">
@@ -323,6 +323,34 @@
                             <span id="badge-calc-corp" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase">Tool</span>
                         </div>
                         <p class="text-xs text-slate-400 mt-1">Track Corp card levels, Surplus, refills, Corp coins, timeline, and tickets.</p>
+                    </div>
+                </button>
+
+                <!-- Calculator 4: Free Stamps Calculator -->
+                <button type="button" id="select-calc-stamps" class="text-left p-4 rounded-xl bg-slate-900 border border-slate-800 hover:border-purple-500/50 transition-all flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg shrink-0 mt-0.5">
+                        <i class="fa-solid fa-stamp"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-display font-bold text-white text-base">Free Stamps</h3>
+                            <span id="badge-calc-stamps" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase">Tool</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">See accumulated free Common, Rare & Epic stamps by player level.</p>
+                    </div>
+                </button>
+
+                <!-- Calculator 5: Upgrade Cost Calculator -->
+                <button type="button" id="select-calc-upgrade" class="text-left p-4 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition-all flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-lg shrink-0 mt-0.5">
+                        <i class="fa-solid fa-arrow-up-right-dots"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-display font-bold text-white text-base">Upgrade Cost</h3>
+                            <span id="badge-calc-upgrade" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase">Tool</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Calculate cards, upgrades, coins, and max-level stamp needs.</p>
                     </div>
                 </button>
             </div>
@@ -384,24 +412,46 @@
 
             <!-- ================= CALCULATOR PANEL 3: CORP CARDS CALCULATOR ================= -->
             <div id="calc-panel-corp" class="hidden max-w-6xl mx-auto space-y-6">
-                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 sm:p-8 shadow-xl space-y-6">
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-8 shadow-xl space-y-6">
                     <!-- Header & Controls -->
                     <div class="border-b border-slate-800 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div>
-                            <h2 class="font-display text-2xl font-bold text-white flex items-center gap-3">
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
                                 <i class="fa-solid fa-building-columns text-amber-400"></i> RCT Touch Corp Cards Calculator
                             </h2>
                             <p class="text-slate-400 text-xs sm:text-sm mt-1">
                                 Corp Card tool used to aid in calculating the # of cards needed to max each card, the # of refills needed, tickets needed if all refills are purchased, estimated time to reach max level for all cards, assuming there are 6 free slots/day and no refills/refreshes are purchased.
                             </p>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
                             <button type="button" id="corp-load-sheet-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
                                 Load Example
                             </button>
                             <button type="button" id="corp-zero-levels-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 transition-colors">
                                 Clear Inputs
                             </button>
+                        </div>
+                    </div>
+
+                    <!-- Corp Station Slot Selector Bar -->
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <label for="corp-station-slot-select" class="block text-xs font-bold uppercase tracking-wider text-amber-400">
+                                <i class="fa-solid fa-tag mr-1.5"></i> Corp Station Slot
+                            </label>
+                            <p class="text-[11px] text-slate-400 mt-0.5">
+                                Choose a slot price (100–850 Corp Coins) to estimate coin costs based on slots you're willing to spend on.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <select id="corp-station-slot-select" class="px-3.5 py-2 bg-slate-900 border border-amber-500/40 rounded-xl text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                                <option value="100" selected>100 Corp Coins</option>
+                                <option value="250">250 Corp Coins</option>
+                                <option value="400">400 Corp Coins</option>
+                                <option value="550">550 Corp Coins</option>
+                                <option value="700">700 Corp Coins</option>
+                                <option value="850">850 Corp Coins</option>
+                            </select>
                         </div>
                     </div>
 
@@ -441,9 +491,12 @@
                         </div>
                     </div>
 
-                    <!-- Corp Cards Table -->
-                    <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
-                        <table class="w-full text-left border-collapse min-w-[680px]">
+                    <!-- Mobile Stacked Cards (< md) -->
+                    <div id="corp-cards-mobile-list" class="grid grid-cols-1 gap-3 md:hidden"></div>
+
+                    <!-- Desktop Table (>= md) -->
+                    <div class="hidden md:block rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-800 bg-slate-900/90 text-[11px] font-bold uppercase tracking-wider text-slate-300">
                                     <th class="py-3 px-4">Category</th>
@@ -456,6 +509,321 @@
                             </thead>
                             <tbody id="corp-cards-tbody" class="divide-y divide-slate-800/70 text-xs sm:text-sm"></tbody>
                         </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= CALCULATOR PANEL 4: FREE STAMPS CALCULATOR ================= -->
+            <div id="calc-panel-stamps" class="hidden max-w-4xl mx-auto space-y-6">
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 sm:p-8 shadow-xl">
+                    <div class="mb-6 border-b border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display text-2xl font-bold text-white flex items-center gap-3">
+                                <i class="fa-solid fa-stamp text-purple-400"></i> Free Stamps Calculator
+                            </h2>
+                            <p class="text-slate-400 text-xs sm:text-sm mt-1">
+                                Starting at Player Level 101, players earn free Common, Rare, and Epic stamps that unlock max card levels. Enter a player level and any purchased stamps to see your totals.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button type="button" id="stamps-load-example-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+                                Load Example
+                            </button>
+                            <button type="button" id="stamps-clear-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-red-400 transition-colors">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- INPUTS -->
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-yellow-400 flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders"></i> Input
+                                </span>
+                                <span class="text-[11px] text-slate-400 font-mono">Levels 101 – 999</span>
+                            </div>
+
+                            <!-- Player Level (B15) -->
+                            <div>
+                                <label for="stamps-player-level" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                                    Player Level *
+                                </label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-trophy absolute left-3.5 top-1/2 -translate-y-1/2 text-yellow-400"></i>
+                                    <input inputmode="numeric" type="text" id="stamps-player-level" placeholder="e.g. 250" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-purple-500">
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1">
+                                    Free stamps start at Level 101 and go up to Level 999.
+                                </p>
+                            </div>
+
+                            <!-- Optional Purchased Stamps Section -->
+                            <div class="pt-3 border-t border-slate-800/80 space-y-3.5">
+                                <div>
+                                    <span class="block text-xs font-bold text-purple-300 uppercase tracking-wider">
+                                        Purchased Stamps (Optional)
+                                    </span>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">
+                                        Add any stamps you've purchased to include them in your totals.
+                                    </p>
+                                </div>
+
+                                <!-- Purchased Common Stamps (B18) -->
+                                <div>
+                                    <label for="stamps-purchased-common" class="block text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1">
+                                        Purchased Common Stamps (Optional)
+                                    </label>
+                                    <input inputmode="numeric" type="text" id="stamps-purchased-common" placeholder="0" class="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-blue-500">
+                                </div>
+
+                                <!-- Purchased Rare Stamps (B19) -->
+                                <div>
+                                    <label for="stamps-purchased-rare" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1">
+                                        Purchased Rare Stamps (Optional)
+                                    </label>
+                                    <input inputmode="numeric" type="text" id="stamps-purchased-rare" placeholder="0" class="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-orange-500">
+                                </div>
+
+                                <!-- Purchased Epic Stamps (B20) -->
+                                <div>
+                                    <label for="stamps-purchased-epic" class="block text-xs font-semibold text-purple-400 uppercase tracking-wider mb-1">
+                                        Purchased Epic Stamps (Optional)
+                                    </label>
+                                    <input inputmode="numeric" type="text" id="stamps-purchased-epic" placeholder="0" class="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-purple-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- OUTPUTS -->
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-4">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                                        <i class="fa-solid fa-square-poll-vertical"></i> Total Stamps Accumulated
+                                    </span>
+                                    <span id="stamps-level-badge" class="text-[11px] text-slate-500 font-mono">Enter Player Level</span>
+                                </div>
+
+                                <div class="space-y-3.5">
+                                    <!-- Common Stamps Output -->
+                                    <div class="bg-slate-900 border border-blue-500/30 rounded-xl p-3.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">Common Stamps</span>
+                                            <button type="button" id="copy-stamps-common" class="hidden text-[11px] text-blue-400 hover:text-blue-300 font-semibold">
+                                                <i class="fa-solid fa-copy mr-1"></i>Copy
+                                            </button>
+                                        </div>
+                                        <div id="stamps-out-common" class="font-display text-2xl sm:text-3xl font-bold text-blue-400 mt-1">
+                                            —
+                                        </div>
+                                        <div id="stamps-sub-common" class="text-[11px] text-slate-400 font-mono mt-1">
+                                            Enter Player Level
+                                        </div>
+                                    </div>
+
+                                    <!-- Rare Stamps Output -->
+                                    <div class="bg-slate-900 border border-orange-500/30 rounded-xl p-3.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold text-orange-400 uppercase tracking-wider">Rare Stamps</span>
+                                            <button type="button" id="copy-stamps-rare" class="hidden text-[11px] text-orange-400 hover:text-orange-300 font-semibold">
+                                                <i class="fa-solid fa-copy mr-1"></i>Copy
+                                            </button>
+                                        </div>
+                                        <div id="stamps-out-rare" class="font-display text-2xl sm:text-3xl font-bold text-orange-400 mt-1">
+                                            —
+                                        </div>
+                                        <div id="stamps-sub-rare" class="text-[11px] text-slate-400 font-mono mt-1">
+                                            Enter Player Level
+                                        </div>
+                                    </div>
+
+                                    <!-- Epic Stamps Output -->
+                                    <div class="bg-slate-900 border border-purple-500/30 rounded-xl p-3.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold text-purple-400 uppercase tracking-wider">Epic Stamps</span>
+                                            <button type="button" id="copy-stamps-epic" class="hidden text-[11px] text-purple-400 hover:text-purple-300 font-semibold">
+                                                <i class="fa-solid fa-copy mr-1"></i>Copy
+                                            </button>
+                                        </div>
+                                        <div id="stamps-out-epic" class="font-display text-2xl sm:text-3xl font-bold text-purple-400 mt-1">
+                                            —
+                                        </div>
+                                        <div id="stamps-sub-epic" class="text-[11px] text-slate-400 font-mono mt-1">
+                                            Enter Player Level
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pattern Info Box -->
+                            <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 text-[11px] text-slate-400">
+                                <div class="font-bold text-slate-300 uppercase tracking-wider mb-1">Free Stamp Level Cycle (Levels 101–999)</div>
+                                <p class="leading-relaxed">
+                                    Every 5 levels from 101–999 grants <span class="text-blue-400 font-semibold">3 Common</span> (levels ending in 1, 2, 3, 6, 7, 8), <span class="text-orange-400 font-semibold">1 Rare</span> (levels ending in 4, 9), and <span class="text-purple-400 font-semibold">1 Epic</span> (levels ending in 5, 0).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= CALCULATOR PANEL 5: UPGRADE COST CALCULATOR ================= -->
+            <div id="calc-panel-upgrade" class="hidden max-w-4xl mx-auto space-y-6">
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 sm:p-8 shadow-xl">
+                    <div class="mb-6 border-b border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display text-2xl font-bold text-white flex items-center gap-3">
+                                <i class="fa-solid fa-arrow-up-right-dots text-cyan-400"></i> Upgrade Cost Calculator
+                            </h2>
+                            <p class="text-slate-400 text-xs sm:text-sm mt-1">
+                                See how many cards and coins it takes to upgrade a card across levels, plus whether a stamp is required at max level.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button type="button" id="upgrade-load-example-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+                                Load Example
+                            </button>
+                            <button type="button" id="upgrade-clear-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-red-400 transition-colors">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- INPUTS -->
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-yellow-400 flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders"></i> Input
+                                </span>
+                                <span id="upgrade-max-level-meta" class="text-[11px] text-slate-400 font-mono">Max Lvl: —</span>
+                            </div>
+
+                            <!-- 1. Card Type -->
+                            <div>
+                                <label for="upgrade-card-type" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                                    Card Type *
+                                </label>
+                                <select id="upgrade-card-type" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-cyan-500">
+                                    <option value="">-- Select Card Type --</option>
+                                    <option value="Common">Common (Max Level 13)</option>
+                                    <option value="Rare">Rare (Max Level 11)</option>
+                                    <option value="Epic">Epic (Max Level 9)</option>
+                                    <option value="Legendary">Legendary (Max Level 4)</option>
+                                </select>
+                            </div>
+
+                            <!-- 2. Current Card Level & Desired Card Level -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="upgrade-current-level" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                                        Current Card Level *
+                                    </label>
+                                    <select id="upgrade-current-level" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-cyan-500">
+                                        <option value="">—</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="upgrade-desired-level" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                                        Desired Card Level *
+                                    </label>
+                                    <select id="upgrade-desired-level" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-cyan-500">
+                                        <option value="">—</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 3. Surplus (Optional) -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label for="upgrade-surplus" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                                        Surplus (Optional)
+                                    </label>
+                                    <span class="text-[11px] text-slate-500">Required for # of Cards Needed</span>
+                                </div>
+                                <input inputmode="numeric" type="text" id="upgrade-surplus" placeholder="0" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-cyan-500">
+                                <p class="text-[11px] text-slate-500 mt-1">
+                                    Cards you already have toward upgrading. Leave blank or 0 if none.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- OUTPUTS -->
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-4">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                                        <i class="fa-solid fa-square-poll-vertical"></i> Output
+                                    </span>
+                                    <span class="text-[11px] text-slate-500">Auto-calculated</span>
+                                </div>
+
+                                <div class="space-y-3.5">
+                                    <!-- # of Cards Needed -->
+                                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider"># of Cards Needed</span>
+                                            <button type="button" id="copy-upgrade-cards" class="hidden text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold">
+                                                <i class="fa-solid fa-copy mr-1"></i>Copy
+                                            </button>
+                                        </div>
+                                        <div id="upgrade-out-cards" class="font-display text-xl sm:text-2xl font-bold text-blue-400 mt-1">
+                                            —
+                                        </div>
+                                        <div id="upgrade-sub-cards" class="text-[11px] text-slate-400 font-mono mt-1">
+                                            Select Card Type & levels
+                                        </div>
+                                    </div>
+
+                                    <!-- Total Coins Needed + # of Card Lvl Upgrades -->
+                                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Coins Needed</span>
+                                            <button type="button" id="copy-upgrade-coins" class="hidden text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold">
+                                                <i class="fa-solid fa-copy mr-1"></i>Copy
+                                            </button>
+                                        </div>
+                                        <div id="upgrade-out-coins" class="font-display text-xl sm:text-2xl font-bold text-emerald-400 mt-1">
+                                            —
+                                        </div>
+                                        <div id="upgrade-sub-upgrades" class="text-xs font-semibold text-yellow-400 mt-1">
+                                            # of Card Lvl Upgrades: —
+                                        </div>
+                                    </div>
+
+                                    <!-- Stamp Needed (Only shown when Desired Card Level is Max Level for Card Type) -->
+                                    <div id="upgrade-stamp-box" class="hidden bg-slate-900 border border-cyan-500/40 rounded-xl p-3.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold text-cyan-300 uppercase tracking-wider">
+                                                <i class="fa-solid fa-stamp mr-1"></i> Stamp Needed for Max Level
+                                            </span>
+                                            <button type="button" id="copy-upgrade-stamp" class="text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold">
+                                                <i class="fa-solid fa-copy mr-1"></i>Copy
+                                            </button>
+                                        </div>
+                                        <div id="upgrade-out-stamp" class="font-display text-2xl font-bold text-yellow-400 mt-1">
+                                            —
+                                        </div>
+                                        <div id="upgrade-sub-stamp" class="text-[11px] text-slate-400 font-mono mt-1">
+                                            Max level reached
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Max Levels Reference -->
+                            <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 text-[11px] text-slate-400">
+                                <div class="font-bold text-slate-300 uppercase tracking-wider mb-1">Max Card Levels & Stamp Eligibility</div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
+                                    <div>Common: <span class="text-blue-400">Max 13</span> <span class="text-emerald-400">(Stamp)</span></div>
+                                    <div>Rare: <span class="text-orange-400">Max 11</span> <span class="text-emerald-400">(Stamp)</span></div>
+                                    <div>Epic: <span class="text-purple-400">Max 9</span> <span class="text-emerald-400">(Stamp)</span></div>
+                                    <div>Legendary: <span class="text-yellow-400">Max 4</span> <span class="text-slate-400">(No Stamp)</span></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -808,7 +1176,86 @@
             lastCard: '',
             buyable: ''
         };
+        let stampsCopyValues = {
+            common: '',
+            rare: '',
+            epic: ''
+        };
+        let upgradeCopyValues = {
+            cards: '',
+            coins: '',
+            stamp: ''
+        };
         let helperCalculatedCards = 0;
+
+        // Free Stamp Table for Levels 101 through 999
+        const FREE_STAMPS_TABLE = Array.from({ length: 899 }, (_, i) => {
+            const level = 101 + i;
+            const rem = level % 5;
+            const rarity = rem === 0 ? 'Epic' : (rem === 4 ? 'Rare' : 'Common');
+            return { level, rarity };
+        });
+
+        // Upgrade Data Table (Level N = upgrade from Level N to Level N+1)
+        const UPGRADE_DATA_BY_RARITY = {
+            Common: {
+                maxLevel: 13,
+                stampRequiredAtMax: 'Yes',
+                steps: [
+                    { level: 1,  cards: 2,    coins: 10000 },
+                    { level: 2,  cards: 4,    coins: 50000 },
+                    { level: 3,  cards: 10,   coins: 150000 },
+                    { level: 4,  cards: 20,   coins: 300000 },
+                    { level: 5,  cards: 50,   coins: 600000 },
+                    { level: 6,  cards: 100,  coins: 1250000 },
+                    { level: 7,  cards: 200,  coins: 2500000 },
+                    { level: 8,  cards: 400,  coins: 5000000 },
+                    { level: 9,  cards: 800,  coins: 10000000 },
+                    { level: 10, cards: 1600, coins: 30000000 },
+                    { level: 11, cards: 3200, coins: 90000000 },
+                    { level: 12, cards: 3200, coins: 270000000 }
+                ]
+            },
+            Rare: {
+                maxLevel: 11,
+                stampRequiredAtMax: 'Yes',
+                steps: [
+                    { level: 1,  cards: 2,    coins: 30000 },
+                    { level: 2,  cards: 4,    coins: 150000 },
+                    { level: 3,  cards: 10,   coins: 600000 },
+                    { level: 4,  cards: 20,   coins: 1500000 },
+                    { level: 5,  cards: 50,   coins: 3600000 },
+                    { level: 6,  cards: 100,  coins: 8750000 },
+                    { level: 7,  cards: 200,  coins: 20000000 },
+                    { level: 8,  cards: 400,  coins: 45000000 },
+                    { level: 9,  cards: 800,  coins: 100000000 },
+                    { level: 10, cards: 800,  coins: 300000000 }
+                ]
+            },
+            Epic: {
+                maxLevel: 9,
+                stampRequiredAtMax: 'Yes',
+                steps: [
+                    { level: 1,  cards: 2,    coins: 100000 },
+                    { level: 2,  cards: 4,    coins: 1000000 },
+                    { level: 3,  cards: 10,   coins: 5000000 },
+                    { level: 4,  cards: 20,   coins: 13000000 },
+                    { level: 5,  cards: 50,   coins: 30000000 },
+                    { level: 6,  cards: 100,  coins: 75000000 },
+                    { level: 7,  cards: 200,  coins: 200000000 },
+                    { level: 8,  cards: 200,  coins: 600000000 }
+                ]
+            },
+            Legendary: {
+                maxLevel: 4,
+                stampRequiredAtMax: 'No',
+                steps: [
+                    { level: 1,  cards: 2,    coins: 1000000 },
+                    { level: 2,  cards: 4,    coins: 25000000 },
+                    { level: 3,  cards: 10,   coins: 100000000 }
+                ]
+            }
+        };
 
         const MALL_RARITY_CONFIG = {
             Common: {
@@ -892,12 +1339,20 @@
             const entBtn = document.getElementById('select-calc-entertainer');
             const mallBtn = document.getElementById('select-calc-mall');
             const corpBtn = document.getElementById('select-calc-corp');
+            const stampsBtn = document.getElementById('select-calc-stamps');
+            const upgradeBtn = document.getElementById('select-calc-upgrade');
+
             const entBadge = document.getElementById('badge-calc-entertainer');
             const mallBadge = document.getElementById('badge-calc-mall');
             const corpBadge = document.getElementById('badge-calc-corp');
+            const stampsBadge = document.getElementById('badge-calc-stamps');
+            const upgradeBadge = document.getElementById('badge-calc-upgrade');
+
             const entPanel = document.getElementById('calc-panel-entertainer');
             const mallPanel = document.getElementById('calc-panel-mall');
             const corpPanel = document.getElementById('calc-panel-corp');
+            const stampsPanel = document.getElementById('calc-panel-stamps');
+            const upgradePanel = document.getElementById('calc-panel-upgrade');
 
             const inactiveBtn = 'text-left p-4 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 transition-all flex items-start gap-3.5';
             const inactiveBadge = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase';
@@ -905,14 +1360,20 @@
             entPanel.classList.add('hidden');
             mallPanel.classList.add('hidden');
             if (corpPanel) corpPanel.classList.add('hidden');
+            if (stampsPanel) stampsPanel.classList.add('hidden');
+            if (upgradePanel) upgradePanel.classList.add('hidden');
 
             if (entBtn) entBtn.className = inactiveBtn;
             if (mallBtn) mallBtn.className = inactiveBtn;
             if (corpBtn) corpBtn.className = inactiveBtn;
+            if (stampsBtn) stampsBtn.className = inactiveBtn;
+            if (upgradeBtn) upgradeBtn.className = inactiveBtn;
 
             if (entBadge) { entBadge.className = inactiveBadge; entBadge.textContent = 'Tool'; }
             if (mallBadge) { mallBadge.className = inactiveBadge; mallBadge.textContent = 'Tool'; }
             if (corpBadge) { corpBadge.className = inactiveBadge; corpBadge.textContent = 'Tool'; }
+            if (stampsBadge) { stampsBadge.className = inactiveBadge; stampsBadge.textContent = 'Tool'; }
+            if (upgradeBadge) { upgradeBadge.className = inactiveBadge; upgradeBadge.textContent = 'Tool'; }
 
             if (toolName === 'entertainer') {
                 entPanel.classList.remove('hidden');
@@ -929,6 +1390,22 @@
                     corpBadge.textContent = 'Selected';
                 }
                 renderCorpCardsTable();
+            } else if (toolName === 'stamps') {
+                if (stampsPanel) stampsPanel.classList.remove('hidden');
+                if (stampsBtn) stampsBtn.className = 'text-left p-4 rounded-xl bg-slate-900 border-2 border-purple-500 shadow-lg shadow-purple-500/10 transition-all flex items-start gap-3.5';
+                if (stampsBadge) {
+                    stampsBadge.className = 'px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold uppercase';
+                    stampsBadge.textContent = 'Selected';
+                }
+                calculateFreeStamps();
+            } else if (toolName === 'upgrade') {
+                if (upgradePanel) upgradePanel.classList.remove('hidden');
+                if (upgradeBtn) upgradeBtn.className = 'text-left p-4 rounded-xl bg-slate-900 border-2 border-cyan-500 shadow-lg shadow-cyan-500/10 transition-all flex items-start gap-3.5';
+                if (upgradeBadge) {
+                    upgradeBadge.className = 'px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold uppercase';
+                    upgradeBadge.textContent = 'Selected';
+                }
+                calculateUpgradeCost();
             } else {
                 mallPanel.classList.remove('hidden');
                 if (mallBtn) mallBtn.className = 'text-left p-4 rounded-xl bg-slate-900 border-2 border-blue-500 shadow-lg shadow-blue-500/10 transition-all flex items-start gap-3.5';
@@ -1010,6 +1487,240 @@
             hintEl.textContent = `Reward for Player Level ${level.toLocaleString('en-US')}`;
             lastCalculatedEntertainerValue = String(roundedResult);
             copyBtn.classList.remove('hidden');
+        }
+
+        function calculateFreeStamps() {
+            const levelInput = document.getElementById('stamps-player-level');
+            const commonInput = document.getElementById('stamps-purchased-common');
+            const rareInput = document.getElementById('stamps-purchased-rare');
+            const epicInput = document.getElementById('stamps-purchased-epic');
+
+            const levelBadge = document.getElementById('stamps-level-badge');
+            const outCommon = document.getElementById('stamps-out-common');
+            const outRare = document.getElementById('stamps-out-rare');
+            const outEpic = document.getElementById('stamps-out-epic');
+
+            const subCommon = document.getElementById('stamps-sub-common');
+            const subRare = document.getElementById('stamps-sub-rare');
+            const subEpic = document.getElementById('stamps-sub-epic');
+
+            const copyCommonBtn = document.getElementById('copy-stamps-common');
+            const copyRareBtn = document.getElementById('copy-stamps-rare');
+            const copyEpicBtn = document.getElementById('copy-stamps-epic');
+
+            const levelRaw = levelInput ? levelInput.value.replace(/,/g, '').trim() : '';
+
+            stampsCopyValues = { common: '', rare: '', epic: '' };
+            [copyCommonBtn, copyRareBtn, copyEpicBtn].forEach(b => b && b.classList.add('hidden'));
+
+            if (levelRaw === '') {
+                if (levelBadge) levelBadge.textContent = 'Enter Player Level';
+                if (outCommon) outCommon.textContent = '—';
+                if (outRare) outRare.textContent = '—';
+                if (outEpic) outEpic.textContent = '—';
+                if (subCommon) subCommon.textContent = 'Enter Player Level';
+                if (subRare) subRare.textContent = 'Enter Player Level';
+                if (subEpic) subEpic.textContent = 'Enter Player Level';
+                return;
+            }
+
+            const level = Number(levelRaw);
+            if (isNaN(level) || level < 1 || level > 999) {
+                if (levelBadge) levelBadge.textContent = 'Valid range: 1 – 999';
+                if (outCommon) outCommon.textContent = '—';
+                if (outRare) outRare.textContent = '—';
+                if (outEpic) outEpic.textContent = '—';
+                if (subCommon) subCommon.textContent = 'Enter Player Level 1 – 999';
+                if (subRare) subRare.textContent = 'Enter Player Level 1 – 999';
+                if (subEpic) subEpic.textContent = 'Enter Player Level 1 – 999';
+                return;
+            }
+
+            const purchasedCommon = Math.max(0, Number((commonInput?.value || '').replace(/,/g, '').trim()) || 0);
+            const purchasedRare = Math.max(0, Number((rareInput?.value || '').replace(/,/g, '').trim()) || 0);
+            const purchasedEpic = Math.max(0, Number((epicInput?.value || '').replace(/,/g, '').trim()) || 0);
+
+            let freeCommon = 0;
+            let freeRare = 0;
+            let freeEpic = 0;
+
+            for (let i = 0; i < FREE_STAMPS_TABLE.length; i++) {
+                const entry = FREE_STAMPS_TABLE[i];
+                if (entry.level > level) break;
+                if (entry.rarity === 'Common') freeCommon++;
+                else if (entry.rarity === 'Rare') freeRare++;
+                else if (entry.rarity === 'Epic') freeEpic++;
+            }
+
+            const totalCommon = freeCommon + purchasedCommon;
+            const totalRare = freeRare + purchasedRare;
+            const totalEpic = freeEpic + purchasedEpic;
+
+            if (levelBadge) levelBadge.textContent = `By Level ${level.toLocaleString('en-US')}`;
+
+            if (outCommon) outCommon.textContent = totalCommon.toLocaleString('en-US');
+            if (outRare) outRare.textContent = totalRare.toLocaleString('en-US');
+            if (outEpic) outEpic.textContent = totalEpic.toLocaleString('en-US');
+
+            if (subCommon) {
+                subCommon.textContent = purchasedCommon > 0
+                    ? `${freeCommon.toLocaleString('en-US')} free + ${purchasedCommon.toLocaleString('en-US')} purchased`
+                    : `${freeCommon.toLocaleString('en-US')} free stamps earned`;
+            }
+            if (subRare) {
+                subRare.textContent = purchasedRare > 0
+                    ? `${freeRare.toLocaleString('en-US')} free + ${purchasedRare.toLocaleString('en-US')} purchased`
+                    : `${freeRare.toLocaleString('en-US')} free stamps earned`;
+            }
+            if (subEpic) {
+                subEpic.textContent = purchasedEpic > 0
+                    ? `${freeEpic.toLocaleString('en-US')} free + ${purchasedEpic.toLocaleString('en-US')} purchased`
+                    : `${freeEpic.toLocaleString('en-US')} free stamps earned`;
+            }
+
+            stampsCopyValues = {
+                common: String(totalCommon),
+                rare: String(totalRare),
+                epic: String(totalEpic)
+            };
+
+            [copyCommonBtn, copyRareBtn, copyEpicBtn].forEach(b => b && b.classList.remove('hidden'));
+        }
+
+        // ================= UPGRADE COST CALCULATOR =================
+        function populateUpgradeLevelDropdowns() {
+            const cardType = document.getElementById('upgrade-card-type')?.value || '';
+            const curSelect = document.getElementById('upgrade-current-level');
+            const desSelect = document.getElementById('upgrade-desired-level');
+            const metaEl = document.getElementById('upgrade-max-level-meta');
+            if (!curSelect || !desSelect) return;
+
+            const cfg = UPGRADE_DATA_BY_RARITY[cardType];
+            const prevCur = parseInt(curSelect.value, 10);
+            const prevDes = parseInt(desSelect.value, 10);
+
+            if (!cfg) {
+                if (metaEl) metaEl.textContent = 'Max Lvl: —';
+                curSelect.innerHTML = '<option value="">—</option>';
+                desSelect.innerHTML = '<option value="">—</option>';
+                return;
+            }
+
+            if (metaEl) metaEl.textContent = `Max Lvl: ${cfg.maxLevel}`;
+
+            curSelect.innerHTML = '<option value="">-- Current --</option>';
+            for (let lvl = 1; lvl < cfg.maxLevel; lvl++) {
+                const opt = document.createElement('option');
+                opt.value = lvl;
+                opt.textContent = `Level ${lvl}`;
+                curSelect.appendChild(opt);
+            }
+            if (!isNaN(prevCur) && prevCur >= 1 && prevCur < cfg.maxLevel) {
+                curSelect.value = String(prevCur);
+            }
+
+            desSelect.innerHTML = '<option value="">-- Desired --</option>';
+            for (let lvl = 2; lvl <= cfg.maxLevel; lvl++) {
+                const opt = document.createElement('option');
+                opt.value = lvl;
+                opt.textContent = lvl === cfg.maxLevel ? `Level ${lvl} (Max)` : `Level ${lvl}`;
+                desSelect.appendChild(opt);
+            }
+            if (!isNaN(prevDes) && prevDes >= 2 && prevDes <= cfg.maxLevel) {
+                desSelect.value = String(prevDes);
+            }
+        }
+
+        function calculateUpgradeCost() {
+            const cardType = document.getElementById('upgrade-card-type')?.value || '';
+            const curRaw = document.getElementById('upgrade-current-level')?.value || '';
+            const desRaw = document.getElementById('upgrade-desired-level')?.value || '';
+            const surplusRaw = document.getElementById('upgrade-surplus')?.value.replace(/,/g, '').trim() || '';
+
+            const outCards = document.getElementById('upgrade-out-cards');
+            const subCards = document.getElementById('upgrade-sub-cards');
+            const outCoins = document.getElementById('upgrade-out-coins');
+            const subUpgrades = document.getElementById('upgrade-sub-upgrades');
+            const stampBox = document.getElementById('upgrade-stamp-box');
+            const outStamp = document.getElementById('upgrade-out-stamp');
+            const subStamp = document.getElementById('upgrade-sub-stamp');
+
+            const copyCardsBtn = document.getElementById('copy-upgrade-cards');
+            const copyCoinsBtn = document.getElementById('copy-upgrade-coins');
+
+            upgradeCopyValues = { cards: '', coins: '', stamp: '' };
+            if (copyCardsBtn) copyCardsBtn.classList.add('hidden');
+            if (copyCoinsBtn) copyCoinsBtn.classList.add('hidden');
+            if (stampBox) stampBox.classList.add('hidden');
+
+            const cfg = UPGRADE_DATA_BY_RARITY[cardType];
+            if (!cfg) {
+                if (outCards) outCards.textContent = '—';
+                if (subCards) subCards.textContent = 'Select a Card Type to begin';
+                if (outCoins) outCoins.textContent = '—';
+                if (subUpgrades) subUpgrades.textContent = '# of Card Lvl Upgrades: —';
+                return;
+            }
+
+            const curLvl = Number(curRaw);
+            const desLvl = Number(desRaw);
+
+            if (!curRaw || !desRaw || isNaN(curLvl) || isNaN(desLvl)) {
+                if (outCards) outCards.textContent = '—';
+                if (subCards) subCards.textContent = 'Select Current & Desired Card Level';
+                if (outCoins) outCoins.textContent = '—';
+                if (subUpgrades) subUpgrades.textContent = '# of Card Lvl Upgrades: —';
+                return;
+            }
+
+            if (desLvl === cfg.maxLevel) {
+                const stampAnswer = cfg.stampRequiredAtMax;
+                upgradeCopyValues.stamp = stampAnswer;
+                if (stampBox) stampBox.classList.remove('hidden');
+                if (outStamp) outStamp.textContent = stampAnswer;
+                if (subStamp) {
+                    subStamp.textContent = stampAnswer === 'Yes'
+                        ? `${cardType} max level (${cfg.maxLevel}) requires a stamp`
+                        : `${cardType} max level (${cfg.maxLevel}) does not require a stamp`;
+                }
+            }
+
+            if (desLvl <= curLvl) {
+                if (outCards) outCards.textContent = '0';
+                if (subCards) subCards.textContent = 'Desired level must be higher than current level';
+                if (outCoins) outCoins.textContent = '0';
+                if (subUpgrades) subUpgrades.textContent = '# of Card Lvl Upgrades: 0';
+                return;
+            }
+
+            const numUpgrades = desLvl - curLvl;
+            let rawCardsNeeded = 0;
+            let totalCoins = 0;
+
+            cfg.steps.forEach(step => {
+                if (step.level >= curLvl && step.level < desLvl) {
+                    rawCardsNeeded += step.cards;
+                    totalCoins += step.coins;
+                }
+            });
+
+            const surplus = surplusRaw === '' ? 0 : Math.max(0, Number(surplusRaw) || 0);
+            const cardsNeededAfterSurplus = Math.max(0, rawCardsNeeded - surplus);
+
+            if (outCards) outCards.textContent = cardsNeededAfterSurplus.toLocaleString('en-US');
+            if (subCards) {
+                subCards.textContent = surplus > 0
+                    ? `${rawCardsNeeded.toLocaleString('en-US')} required − ${surplus.toLocaleString('en-US')} surplus`
+                    : `${rawCardsNeeded.toLocaleString('en-US')} required (0 surplus entered)`;
+            }
+
+            if (outCoins) outCoins.textContent = totalCoins.toLocaleString('en-US');
+            if (subUpgrades) subUpgrades.textContent = `# of Card Lvl Upgrades: ${numUpgrades.toLocaleString('en-US')}`;
+
+            upgradeCopyValues.cards = String(cardsNeededAfterSurplus);
+            upgradeCopyValues.coins = String(totalCoins);
+            if (copyCardsBtn) copyCardsBtn.classList.remove('hidden');
+            if (copyCoinsBtn) copyCoinsBtn.classList.remove('hidden');
         }
 
         function populateLevelHelperOptions() {
@@ -1432,6 +2143,12 @@
             Epic: 'text-purple-400',
             Legendary: 'text-yellow-400'
         };
+        const CORP_RARITY_BADGE_CLASS = {
+            Common: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+            Rare: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+            Epic: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+            Legendary: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30'
+        };
         const CORP_CATEGORY_ICON = {
             'Junior Ride': 'fa-child-reaching',
             'Family Ride': 'fa-people-group',
@@ -1461,7 +2178,7 @@
             { category: 'Entertainer',     description: 'Greaser Mouse Entertainer',   cardType: 'Rare',      maxLevel: 11, cardLevel: 11, surplus: 100 },
             { category: 'Utility',         description: 'Jukebox',                     cardType: 'Legendary', maxLevel: 4,  cardLevel: 4,  surplus: '' },
             { category: 'Thrill Ride',     description: 'Tin Robot',                   cardType: 'Common',    maxLevel: 13, cardLevel: 1,  surplus: 0 },
-            { category: 'Shop',            description: 'Comic Book',                  cardType: 'Common',    maxLevel: 13, cardLevel: 1,  surplus: 0 },
+            { category: 'Shop',            description: 'Comic Book',                  cardType: 'Rare',      maxLevel: 11, cardLevel: 1,  surplus: 0 },
             { category: 'Coaster Part',    description: 'Wild Mouse Station',          cardType: 'Common',    maxLevel: 13, cardLevel: 12, surplus: 2330 },
             { category: 'Coaster Part',    description: 'Wild Mouse Train',            cardType: 'Common',    maxLevel: 13, cardLevel: 12, surplus: 2361 },
             { category: 'Coaster Part',    description: 'Wild Mouse Tracks',           cardType: 'Common',    maxLevel: 13, cardLevel: 12, surplus: 2041 },
@@ -1474,6 +2191,12 @@
 
         let corpRowsState = CORP_DEFAULT_ROWS.map(r => ({ ...r }));
         let corpCopyValues = { refills: '', timeDate: '', tickets: '' };
+
+        function getSelectedCorpStationSlot() {
+            const sel = document.getElementById('corp-station-slot-select');
+            const val = sel ? Number(sel.value) : 100;
+            return [100, 250, 400, 550, 700, 850].includes(val) ? val : 100;
+        }
 
         function formatDurationWithoutZeroYears(daysCalc) {
             const daysRounded = Math.round(daysCalc);
@@ -1508,10 +2231,22 @@
             return Math.ceil(cardsNeeded / step);
         }
 
+        function buildLevelOptionsHtml(maxLvl, selectedLevel) {
+            return ['<option value="">—</option>']
+                .concat(
+                    Array.from({ length: maxLvl }, (_, i) => i + 1).map(lvl =>
+                        `<option value="${lvl}" ${String(selectedLevel) === String(lvl) ? 'selected' : ''}>${lvl}</option>`
+                    )
+                )
+                .join('');
+        }
+
         function renderCorpCardsTable() {
             const tbody = document.getElementById('corp-cards-tbody');
-            if (!tbody) return;
-            tbody.innerHTML = '';
+            const mobileList = document.getElementById('corp-cards-mobile-list');
+            if (!tbody && !mobileList) return;
+            if (tbody) tbody.innerHTML = '';
+            if (mobileList) mobileList.innerHTML = '';
 
             corpRowsState.forEach((row, idx) => {
                 const maxLvl = CORP_MAX_LEVELS[row.cardType] || row.maxLevel || 13;
@@ -1519,60 +2254,147 @@
                 const needed = computeCorpRowNeeded(row.cardType, row.cardLevel, maxLvl, row.surplus);
                 const refills = computeCorpRowRefills(row.cardType, needed);
                 const rarityColor = CORP_RARITY_COLOR_CLASS[row.cardType] || 'text-white';
+                const rarityBadge = CORP_RARITY_BADGE_CLASS[row.cardType] || 'bg-slate-800 text-slate-300 border-slate-700';
                 const catIcon = CORP_CATEGORY_ICON[row.category] || 'fa-layer-group';
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-900/60 transition-colors';
-
-                const levelOptions = ['<option value="">—</option>']
-                    .concat(
-                        Array.from({ length: maxLvl }, (_, i) => i + 1).map(lvl =>
-                            `<option value="${lvl}" ${String(row.cardLevel) === String(lvl) ? 'selected' : ''}>${lvl}</option>`
-                        )
-                    )
-                    .join('');
-
+                const levelOptions = buildLevelOptionsHtml(maxLvl, row.cardLevel);
                 const surplusDisplay = (row.surplus === '' || row.surplus === null || row.surplus === undefined)
                     ? ''
                     : Number(row.surplus).toLocaleString('en-US');
 
-                tr.innerHTML = `
-                    <td class="py-2.5 px-4 text-xs font-semibold ${rarityColor}">
-                        <span class="inline-flex items-center gap-2">
-                            <i class="fa-solid ${catIcon} text-xs opacity-90"></i>
-                            <span>${escapeHtml(row.category || '')}</span>
-                        </span>
-                    </td>
-                    <td class="py-2.5 px-4 font-bold ${rarityColor}">
-                        ${escapeHtml(row.description)}
-                    </td>
-                    <td class="py-2.5 px-3 text-center">
-                        <select data-corp-idx="${idx}" data-field="cardLevel"
-                            class="px-2.5 py-1.5 bg-slate-900 border border-amber-500/40 rounded-lg text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400">
-                            ${levelOptions}
-                        </select>
-                    </td>
-                    <td class="py-2.5 px-3 text-right">
-                        <input type="text" inputmode="numeric" data-corp-idx="${idx}" data-field="surplus" value="${surplusDisplay}" placeholder="0"
-                            class="w-24 px-2.5 py-1.5 bg-slate-900 border border-amber-500/40 rounded-lg text-xs font-mono text-right text-white focus:outline-none focus:border-amber-400">
-                    </td>
-                    <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">
-                        ${needed.toLocaleString('en-US')}
-                    </td>
-                    <td class="py-2.5 px-4 text-right font-mono font-bold text-amber-400">
-                        ${refills.toLocaleString('en-US')}
-                    </td>
-                `;
-                tbody.appendChild(tr);
+                if (tbody) {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-900/60 transition-colors';
+                    tr.innerHTML = `
+                        <td class="py-2.5 px-4 text-xs font-semibold ${rarityColor}">
+                            <span class="inline-flex items-center gap-2">
+                                <i class="fa-solid ${catIcon} text-xs opacity-90"></i>
+                                <span>${escapeHtml(row.category || '')}</span>
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-4 font-bold ${rarityColor}">
+                            ${escapeHtml(row.description)}
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                            <select data-corp-idx="${idx}" data-field="cardLevel"
+                                class="px-2.5 py-1.5 bg-slate-900 border border-amber-500/40 rounded-lg text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                                ${levelOptions}
+                            </select>
+                        </td>
+                        <td class="py-2.5 px-3 text-right">
+                            <input type="text" inputmode="numeric" data-corp-idx="${idx}" data-field="surplus" value="${surplusDisplay}" placeholder="0"
+                                class="w-24 px-2.5 py-1.5 bg-slate-900 border border-amber-500/40 rounded-lg text-xs font-mono text-right text-white focus:outline-none focus:border-amber-400">
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">
+                            ${needed.toLocaleString('en-US')}
+                        </td>
+                        <td class="py-2.5 px-4 text-right font-mono font-bold text-amber-400">
+                            ${refills.toLocaleString('en-US')}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+
+                if (mobileList) {
+                    const mobileCard = document.createElement('div');
+                    mobileCard.className = 'bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-3';
+                    mobileCard.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm ${rarityColor} truncate">${escapeHtml(row.description)}</div>
+                                <div class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                    <i class="fa-solid ${catIcon} text-[10px]"></i>
+                                    <span>${escapeHtml(row.category || '')}</span>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase shrink-0 ${rarityBadge}">
+                                ${escapeHtml(row.cardType)} · Max ${maxLvl}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Card Lvl</label>
+                                <select data-corp-idx="${idx}" data-field="cardLevel"
+                                    class="w-full px-2.5 py-2 bg-slate-900 border border-amber-500/40 rounded-lg text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                                    ${levelOptions}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Surplus</label>
+                                <input type="text" inputmode="numeric" data-corp-idx="${idx}" data-field="surplus" value="${surplusDisplay}" placeholder="0"
+                                    class="w-full px-2.5 py-2 bg-slate-900 border border-amber-500/40 rounded-lg text-xs font-mono text-right text-white focus:outline-none focus:border-amber-400">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-xs">
+                            <div class="bg-slate-900/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                                <span class="text-[11px] text-slate-400">Needed</span>
+                                <span data-mobile-needed class="font-mono font-bold text-emerald-400">${needed.toLocaleString('en-US')}</span>
+                            </div>
+                            <div class="bg-slate-900/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                                <span class="text-[11px] text-slate-400">Refills</span>
+                                <span data-mobile-refills class="font-mono font-bold text-amber-400">${refills.toLocaleString('en-US')}</span>
+                            </div>
+                        </div>
+                    `;
+                    mobileList.appendChild(mobileCard);
+                }
             });
 
             updateCorpRollupSummary();
+        }
+
+        function syncCorpControlsForIndex(idx, sourceEl) {
+            const row = corpRowsState[idx];
+            if (!row) return;
+            const maxLvl = CORP_MAX_LEVELS[row.cardType] || row.maxLevel || 13;
+            const needed = computeCorpRowNeeded(row.cardType, row.cardLevel, maxLvl, row.surplus);
+            const refills = computeCorpRowRefills(row.cardType, needed);
+
+            const tr = sourceEl.closest('tr');
+            if (tr) {
+                const cells = tr.querySelectorAll('td');
+                if (cells[4]) cells[4].textContent = needed.toLocaleString('en-US');
+                if (cells[5]) cells[5].textContent = refills.toLocaleString('en-US');
+            }
+
+            const mobileCard = sourceEl.closest('[data-mobile-needed]') ? null : sourceEl.closest('.bg-slate-950\\/90');
+            if (mobileCard) {
+                const mNeeded = mobileCard.querySelector('[data-mobile-needed]');
+                const mRefills = mobileCard.querySelector('[data-mobile-refills]');
+                if (mNeeded) mNeeded.textContent = needed.toLocaleString('en-US');
+                if (mRefills) mRefills.textContent = refills.toLocaleString('en-US');
+            }
+
+            const surplusDisplay = (row.surplus === '' || row.surplus === null || row.surplus === undefined)
+                ? ''
+                : Number(row.surplus).toLocaleString('en-US');
+            document.querySelectorAll(`[data-corp-idx="${idx}"]`).forEach(el => {
+                if (el === sourceEl) return;
+                const f = el.getAttribute('data-field');
+                if (f === 'cardLevel') el.value = row.cardLevel === '' ? '' : String(row.cardLevel);
+                if (f === 'surplus') el.value = surplusDisplay;
+                const parentTr = el.closest('tr');
+                if (parentTr) {
+                    const c = parentTr.querySelectorAll('td');
+                    if (c[4]) c[4].textContent = needed.toLocaleString('en-US');
+                    if (c[5]) c[5].textContent = refills.toLocaleString('en-US');
+                }
+                const parentCard = el.closest('.bg-slate-950\\/90');
+                if (parentCard) {
+                    const mn = parentCard.querySelector('[data-mobile-needed]');
+                    const mr = parentCard.querySelector('[data-mobile-refills]');
+                    if (mn) mn.textContent = needed.toLocaleString('en-US');
+                    if (mr) mr.textContent = refills.toLocaleString('en-US');
+                }
+            });
         }
 
         function updateCorpRollupSummary() {
             const types = ['Common', 'Rare', 'Epic', 'Legendary'];
             const typeTotals = { Common: 0, Rare: 0, Epic: 0, Legendary: 0 };
             let totalRefills = 0;
+            const slotPrice = getSelectedCorpStationSlot();
 
             corpRowsState.forEach(row => {
                 const maxLvl = CORP_MAX_LEVELS[row.cardType] || row.maxLevel || 13;
@@ -1596,9 +2418,8 @@
                         coinsText = '—';
                     } else {
                         cardsText = `${sumVal.toLocaleString('en-US')} Cards Needed for Max`;
-                        const minCoins = (sumVal * 100).toLocaleString('en-US');
-                        const maxCoins = (sumVal * 850).toLocaleString('en-US');
-                        coinsText = `${minCoins}–${maxCoins} Corp Coins`;
+                        const estCoins = (sumVal * slotPrice).toLocaleString('en-US');
+                        coinsText = `${estCoins} Corp Coins (${slotPrice} Slot)`;
                     }
                     return `
                         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
@@ -1671,9 +2492,13 @@
             const selEnt = document.getElementById('select-calc-entertainer');
             const selMall = document.getElementById('select-calc-mall');
             const selCorp = document.getElementById('select-calc-corp');
+            const selStamps = document.getElementById('select-calc-stamps');
+            const selUpgrade = document.getElementById('select-calc-upgrade');
             if (selEnt) selEnt.addEventListener('click', () => switchCalculatorTool('entertainer'));
             if (selMall) selMall.addEventListener('click', () => switchCalculatorTool('mall'));
             if (selCorp) selCorp.addEventListener('click', () => switchCalculatorTool('corp'));
+            if (selStamps) selStamps.addEventListener('click', () => switchCalculatorTool('stamps'));
+            if (selUpgrade) selUpgrade.addEventListener('click', () => switchCalculatorTool('upgrade'));
 
             // Entertainer calculator listeners
             const entInput = document.getElementById('entertainer-level-input');
@@ -1689,6 +2514,104 @@
                     copyToClipboard(lastCalculatedEntertainerValue, 'Copied Entertainer reward!');
                 });
             }
+
+            // Free Stamps calculator listeners
+            const stampsLevelInput = document.getElementById('stamps-player-level');
+            const stampsCommonInput = document.getElementById('stamps-purchased-common');
+            const stampsRareInput = document.getElementById('stamps-purchased-rare');
+            const stampsEpicInput = document.getElementById('stamps-purchased-epic');
+            const stampsExampleBtn = document.getElementById('stamps-load-example-btn');
+            const stampsClearBtn = document.getElementById('stamps-clear-btn');
+
+            [stampsLevelInput, stampsCommonInput, stampsRareInput, stampsEpicInput].forEach(inp => {
+                if (inp) {
+                    inp.addEventListener('input', () => {
+                        formatInputWithCommas(inp, false);
+                        calculateFreeStamps();
+                    });
+                }
+            });
+
+            if (stampsExampleBtn) {
+                stampsExampleBtn.addEventListener('click', () => {
+                    if (stampsLevelInput) stampsLevelInput.value = '250';
+                    if (stampsCommonInput) stampsCommonInput.value = '10';
+                    if (stampsRareInput) stampsRareInput.value = '5';
+                    if (stampsEpicInput) stampsEpicInput.value = '2';
+                    calculateFreeStamps();
+                    showToast('Loaded Free Stamps example!');
+                });
+            }
+
+            if (stampsClearBtn) {
+                stampsClearBtn.addEventListener('click', () => {
+                    if (stampsLevelInput) stampsLevelInput.value = '';
+                    if (stampsCommonInput) stampsCommonInput.value = '';
+                    if (stampsRareInput) stampsRareInput.value = '';
+                    if (stampsEpicInput) stampsEpicInput.value = '';
+                    calculateFreeStamps();
+                    showToast('Cleared Free Stamps inputs.');
+                });
+            }
+
+            const copyStampsCommon = document.getElementById('copy-stamps-common');
+            const copyStampsRare = document.getElementById('copy-stamps-rare');
+            const copyStampsEpic = document.getElementById('copy-stamps-epic');
+            if (copyStampsCommon) copyStampsCommon.addEventListener('click', () => copyToClipboard(stampsCopyValues.common, 'Copied Common Stamps total!'));
+            if (copyStampsRare) copyStampsRare.addEventListener('click', () => copyToClipboard(stampsCopyValues.rare, 'Copied Rare Stamps total!'));
+            if (copyStampsEpic) copyStampsEpic.addEventListener('click', () => copyToClipboard(stampsCopyValues.epic, 'Copied Epic Stamps total!'));
+
+            // Upgrade Cost calculator listeners
+            const upgradeCardType = document.getElementById('upgrade-card-type');
+            const upgradeCurLvl = document.getElementById('upgrade-current-level');
+            const upgradeDesLvl = document.getElementById('upgrade-desired-level');
+            const upgradeSurplus = document.getElementById('upgrade-surplus');
+            const upgradeExampleBtn = document.getElementById('upgrade-load-example-btn');
+            const upgradeClearBtn = document.getElementById('upgrade-clear-btn');
+
+            if (upgradeCardType) {
+                upgradeCardType.addEventListener('change', () => {
+                    populateUpgradeLevelDropdowns();
+                    calculateUpgradeCost();
+                });
+            }
+            if (upgradeCurLvl) upgradeCurLvl.addEventListener('change', calculateUpgradeCost);
+            if (upgradeDesLvl) upgradeDesLvl.addEventListener('change', calculateUpgradeCost);
+            if (upgradeSurplus) {
+                upgradeSurplus.addEventListener('input', () => {
+                    formatInputWithCommas(upgradeSurplus, false);
+                    calculateUpgradeCost();
+                });
+            }
+
+            if (upgradeExampleBtn) {
+                upgradeExampleBtn.addEventListener('click', () => {
+                    if (upgradeCardType) upgradeCardType.value = 'Common';
+                    populateUpgradeLevelDropdowns();
+                    if (upgradeCurLvl) upgradeCurLvl.value = '1';
+                    if (upgradeDesLvl) upgradeDesLvl.value = '13';
+                    if (upgradeSurplus) upgradeSurplus.value = '50';
+                    calculateUpgradeCost();
+                    showToast('Loaded Upgrade Cost example!');
+                });
+            }
+
+            if (upgradeClearBtn) {
+                upgradeClearBtn.addEventListener('click', () => {
+                    if (upgradeCardType) upgradeCardType.value = '';
+                    populateUpgradeLevelDropdowns();
+                    if (upgradeSurplus) upgradeSurplus.value = '';
+                    calculateUpgradeCost();
+                    showToast('Cleared Upgrade Cost inputs.');
+                });
+            }
+
+            const copyUpgradeCards = document.getElementById('copy-upgrade-cards');
+            const copyUpgradeCoins = document.getElementById('copy-upgrade-coins');
+            const copyUpgradeStamp = document.getElementById('copy-upgrade-stamp');
+            if (copyUpgradeCards) copyUpgradeCards.addEventListener('click', () => copyToClipboard(upgradeCopyValues.cards, 'Copied # of Cards Needed!'));
+            if (copyUpgradeCoins) copyUpgradeCoins.addEventListener('click', () => copyToClipboard(upgradeCopyValues.coins, 'Copied Total Coins Needed!'));
+            if (copyUpgradeStamp) copyUpgradeStamp.addEventListener('click', () => copyToClipboard(upgradeCopyValues.stamp, 'Copied Stamp Requirement!'));
 
             // Mall calculator listeners
             const mallCardType = document.getElementById('mall-card-type');
@@ -1832,10 +2755,16 @@
                 });
             }
 
-            // Corp Cards table listeners
-            const corpTbody = document.getElementById('corp-cards-tbody');
-            if (corpTbody) {
-                corpTbody.addEventListener('input', (e) => {
+            // Corp Station Slot listener
+            const corpStationSlotSelect = document.getElementById('corp-station-slot-select');
+            if (corpStationSlotSelect) {
+                corpStationSlotSelect.addEventListener('change', updateCorpRollupSummary);
+            }
+
+            // Corp Cards listeners (both mobile cards and desktop table)
+            const corpPanel = document.getElementById('calc-panel-corp');
+            if (corpPanel) {
+                corpPanel.addEventListener('input', (e) => {
                     const idxAttr = e.target.getAttribute('data-corp-idx');
                     const field = e.target.getAttribute('data-field');
                     if (idxAttr === null || field !== 'surplus') return;
@@ -1846,19 +2775,10 @@
                     const cleaned = e.target.value.replace(/,/g, '').trim();
                     corpRowsState[idx].surplus = cleaned === '' ? '' : Math.max(0, Number(cleaned) || 0);
                     updateCorpRollupSummary();
-
-                    const tr = e.target.closest('tr');
-                    if (tr) {
-                        const row = corpRowsState[idx];
-                        const needed = computeCorpRowNeeded(row.cardType, row.cardLevel, row.maxLevel, row.surplus);
-                        const refills = computeCorpRowRefills(row.cardType, needed);
-                        const cells = tr.querySelectorAll('td');
-                        if (cells[4]) cells[4].textContent = needed.toLocaleString('en-US');
-                        if (cells[5]) cells[5].textContent = refills.toLocaleString('en-US');
-                    }
+                    syncCorpControlsForIndex(idx, e.target);
                 });
 
-                corpTbody.addEventListener('change', (e) => {
+                corpPanel.addEventListener('change', (e) => {
                     const idxAttr = e.target.getAttribute('data-corp-idx');
                     const field = e.target.getAttribute('data-field');
                     if (idxAttr === null || field !== 'cardLevel') return;
@@ -1866,7 +2786,8 @@
                     if (!corpRowsState[idx]) return;
 
                     corpRowsState[idx].cardLevel = e.target.value === '' ? '' : Number(e.target.value);
-                    renderCorpCardsTable();
+                    updateCorpRollupSummary();
+                    syncCorpControlsForIndex(idx, e.target);
                 });
             }
 
@@ -1971,8 +2892,11 @@
 
             // Initialize calculators & listings
             populateLevelHelperOptions();
+            populateUpgradeLevelDropdowns();
             calculateMallOutputs();
             calculateEntertainerReward();
+            calculateFreeStamps();
+            calculateUpgradeCost();
             renderCorpCardsTable();
             fetchListings();
         });
