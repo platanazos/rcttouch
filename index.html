@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script type='text/javascript' nonce='QvzrWAT31rN74WrzlKMw0Q==' src='https://contribution.usercontent.google.com/PhpgXE85Kowr-dn7xeBGymdizo2Z4xLZaMwqa0OVK1nKyaiLTg6lR5eXKboEcmcW3AqeEA79D8OIgxuOQMQxM1dvfN21LAnusPIOR2I61HUeEybgFoaWYEfVGBVvfVkXO3rg1R87MoP-ODlnMk551rVdmrsHj9G9e7eSY_rcFdeu16mW7UtKgU5_qi3VP5vbB1a7vvHS44FNrBnaVBX5PLY55SId_P8SoorreLViu4rxY3aSqdlP0CbHpczdtmTnhbE-RrX833xpcXwp60QpuT8nxzyniFIicP0STa0bpXrrFbFcTf4nam5YsQ5PofhwMeYy9f_uBP_X9096FA4Nxg7PZSdRLy5QZ-RUZPjfpaHZNOnoEAOADjQ17jF8eD9fMdFJKJKYe_NjLebil0evUoCe7lUxl79GuN3Zw81lTdqVFRlKcr_vLj3F65oiYius0Kcq5csOxq0Xa_oHEYXqPC8n7QIdjra7LF_MEhAKv_QpliPuXsvtztMjl7BwZMu9D1Ru6cPzmCmg1gaYNykeE-fXP3ARlDBV-EltPw-TCrxXmckPaJybw2ex2OS_fef_lvKRNjhbJNNld_pIGAH6RmXbWLMpgIQBqk31J-b1xrT6-w5CwYs4fnerYPlgWAzAmCigqV9TNPNb41AUYgp1ZPUFKa0uFV1IjlWNZU231bbbzlZOLHaTnGqGR1ixSYNP7-K8vmTvPnnUzR3y7A'></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RCT Touch - Calculators & Corporation Hub</title>
@@ -42,6 +42,15 @@
         .custom-scrollbar::-webkit-scrollbar-thumb {
             background: #475569;
             border-radius: 4px;
+        }
+        .lot-card {
+            transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+            touch-action: manipulation;
+        }
+        @media (hover: hover) {
+            .lot-card:hover {
+                transform: translateY(-2px);
+            }
         }
     </style>
 </head>
@@ -283,14 +292,14 @@
             </section>
 
             <!-- Calculator Selector Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
                 <!-- Calculator 1: Mall Calculator -->
                 <button type="button" id="select-calc-mall" class="text-left p-4 rounded-xl bg-slate-900 border-2 border-blue-500 shadow-lg shadow-blue-500/10 transition-all flex items-start gap-3.5">
                     <div class="w-10 h-10 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg shrink-0 mt-0.5">
                         <i class="fa-solid fa-store"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <h3 class="font-display font-bold text-white text-base">Mall Calculator</h3>
                             <span id="badge-calc-mall" class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-bold uppercase">Selected</span>
                         </div>
@@ -304,7 +313,7 @@
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <h3 class="font-display font-bold text-white text-base">Entertainer Rewards</h3>
                             <span id="badge-calc-entertainer" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase">Tool</span>
                         </div>
@@ -318,7 +327,7 @@
                         <i class="fa-solid fa-building-columns"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <h3 class="font-display font-bold text-white text-base">Corp Cards</h3>
                             <span id="badge-calc-corp" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase">Tool</span>
                         </div>
@@ -332,7 +341,7 @@
                         <i class="fa-solid fa-stamp"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <h3 class="font-display font-bold text-white text-base">Free Stamps</h3>
                             <span id="badge-calc-stamps" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase">Tool</span>
                         </div>
@@ -346,13 +355,254 @@
                         <i class="fa-solid fa-arrow-up-right-dots"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <h3 class="font-display font-bold text-white text-base">Upgrade Cost</h3>
                             <span id="badge-calc-upgrade" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase">Tool</span>
                         </div>
                         <p class="text-xs text-slate-400 mt-1">Calculate cards, upgrades, coins, and max-level stamp needs.</p>
                     </div>
                 </button>
+
+                <!-- Calculator 6: Park Expansion Calculator (Main Park & Water Park) -->
+                <button type="button" id="select-calc-expansion" class="text-left p-4 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 transition-all flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg shrink-0 mt-0.5">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="font-display font-bold text-white text-base">Park Expansion</h3>
+                            <span id="badge-calc-expansion" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase">Tool</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Main Park (48 lots) & Water Park (16 lots) lot expansion cost calculator.</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- ================= CALCULATOR PANEL 6: PARK EXPANSION CALCULATOR ================= -->
+            <div id="calc-panel-expansion" class="hidden max-w-6xl mx-auto space-y-6">
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-8 shadow-xl space-y-6">
+                    <div class="border-b border-slate-800 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                                <i class="fa-solid fa-map-location-dot text-sky-400"></i> Park Expansion Lot Calculator
+                            </h2>
+                            <p class="text-slate-400 text-xs sm:text-sm mt-1">
+                                Switch between the <strong>Main Park</strong> (48 lots) and <strong>Water Park</strong> (16 lots) to plan lot unlocks and costs.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" id="expansion-park-main-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-ferris-wheel"></i> Main Park
+                            </button>
+                            <button type="button" id="expansion-park-water-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-water"></i> Water Park
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MAIN PARK SUB-PANEL -->
+                    <div id="expansion-main-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                        <!-- Controls & Summary -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Main Park Controls</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" id="expansion-sample-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300">Sample</button>
+                                        <button type="button" id="expansion-clear-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Clear</button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="expansion-player-level" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                                        Your Player Level
+                                    </label>
+                                    <input
+                                        type="number"
+                                        id="expansion-player-level"
+                                        min="1"
+                                        max="999"
+                                        step="1"
+                                        placeholder="Enter player level (e.g. 45)"
+                                        class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                                    >
+                                    <p id="expansion-level-status" class="text-[11px] text-slate-400 mt-1.5">
+                                        Enter your player level to compare against each lot's level requirement.
+                                    </p>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                        Lots Above Your Level (Tickets Only When Unmet)
+                                    </span>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" id="expansion-mode-tickets-btn" class="px-3 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all">
+                                            <i class="fa-solid fa-ticket mr-1"></i>Tickets (Unmet)
+                                        </button>
+                                        <button type="button" id="expansion-mode-coins-btn" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition-all">
+                                            <i class="fa-solid fa-coins mr-1"></i>Coins Only
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                                        <div class="text-[10px] font-bold uppercase text-slate-400">Selected Lots</div>
+                                        <div id="expansion-lot-count" class="font-display text-xl font-bold text-white mt-0.5">0</div>
+                                        <div id="expansion-lot-list" class="text-[10px] font-mono text-slate-400 truncate mt-0.5">None</div>
+                                    </div>
+                                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                                        <div class="text-[10px] font-bold uppercase text-slate-400">Highest Req. Lvl</div>
+                                        <div id="expansion-max-level" class="font-display text-xl font-bold text-amber-400 mt-0.5">—</div>
+                                        <div id="expansion-level-verdict" class="text-[10px] text-slate-400 mt-0.5">Select lots</div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-900 border border-sky-500/30 rounded-xl p-3.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Total Cost</span>
+                                        <span id="expansion-eligibility-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-800 text-slate-300">No Selection</span>
+                                    </div>
+                                    <div class="flex items-baseline justify-between gap-2 border-b border-slate-800 pb-1.5">
+                                        <span class="text-xs text-slate-400">Coins</span>
+                                        <span id="expansion-total-coins" class="font-display text-lg sm:text-xl font-bold text-emerald-400 break-all text-right">0</span>
+                                    </div>
+                                    <div class="flex items-baseline justify-between gap-2">
+                                        <span class="text-xs text-slate-400">Tickets</span>
+                                        <span id="expansion-total-tickets" class="font-display text-lg sm:text-xl font-bold text-amber-400 break-all text-right">0</span>
+                                    </div>
+                                    <p id="expansion-rule-note" class="text-[11px] text-slate-400 leading-snug pt-0.5">
+                                        Unlocked lots use coins; tickets only apply to lots above your player level.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <h3 class="font-display text-sm font-bold text-white">Itemized Lots</h3>
+                                    <span id="expansion-breakdown-count" class="text-[11px] font-mono text-slate-400">0 lots</span>
+                                </div>
+                                <div id="expansion-breakdown-list" class="space-y-1.5 max-h-60 overflow-y-auto text-xs">
+                                    <p class="text-slate-500 italic py-3 text-center">Click any lot on the map to add it.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Main Park Diagram -->
+                        <div class="lg:col-span-7 bg-slate-950/90 border border-slate-800 rounded-2xl p-3 sm:p-5 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+                                <div>
+                                    <h3 class="font-display text-base sm:text-lg font-bold text-white">Main Park Map (48 Lots)</h3>
+                                    <p class="text-[11px] text-slate-400">Tap lots to toggle selection. Entrance is at the bottom center between 01 &amp; 02.</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2.5 text-[10px]">
+                                    <span class="inline-flex items-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded bg-amber-500/30 border border-amber-400 inline-block"></span>Selected</span>
+                                    <span class="inline-flex items-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded bg-emerald-500/20 border border-emerald-500/50 inline-block"></span>Level Met</span>
+                                    <span class="inline-flex items-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded bg-rose-500/20 border border-rose-500/50 inline-block"></span>Locked</span>
+                                </div>
+                            </div>
+
+                            <div id="expansion-lots-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2"></div>
+
+                            <!-- Entrance Reference -->
+                            <div class="bg-gradient-to-r from-amber-500/20 via-amber-400/30 to-amber-500/20 border-2 border-amber-400/70 rounded-xl py-2 px-3 text-center">
+                                <div class="font-display text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-200 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-archway text-amber-300"></i> Entrance
+                                </div>
+                                <div class="text-[10px] text-amber-100/80 font-mono">Bottom Reference (Between Lots 01 &amp; 02)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WATER PARK SUB-PANEL -->
+                    <div id="expansion-water-panel" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                        <!-- Water Park Controls & Summary -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Water Park Controls</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" id="water-sample-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300">Sample</button>
+                                        <button type="button" id="water-clear-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Clear</button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-cyan-950/30 border border-cyan-500/25 rounded-xl p-3 text-[11px] text-cyan-100/90 leading-relaxed">
+                                    <strong>No Level Requirements:</strong> Water Park lots have no level requirement, and <strong>Aqua Coins</strong> or <strong>Tickets</strong> can be used at any time. <strong>Free</strong> lots require 0 cost.
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                        Set All Selected Water Park Lots To
+                                    </span>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" id="water-all-aqua-btn" class="px-3 py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition-all">
+                                            <i class="fa-solid fa-droplet mr-1"></i>All Aqua Coins
+                                        </button>
+                                        <button type="button" id="water-all-tickets-btn" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition-all">
+                                            <i class="fa-solid fa-ticket mr-1"></i>All Tickets
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                                        <div class="text-[10px] font-bold uppercase text-slate-400">Selected Lots</div>
+                                        <div id="water-lot-count" class="font-display text-xl font-bold text-white mt-0.5">0</div>
+                                        <div id="water-lot-list" class="text-[10px] font-mono text-slate-400 truncate mt-0.5">None</div>
+                                    </div>
+                                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                                        <div class="text-[10px] font-bold uppercase text-slate-400">Level Required</div>
+                                        <div id="water-level-req" class="font-display text-xl font-bold text-emerald-400 mt-0.5">None</div>
+                                        <div class="text-[10px] text-slate-400 mt-0.5">Any player level</div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-900 border border-cyan-500/30 rounded-xl p-3.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Water Park Total Cost</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-cyan-500/20 text-cyan-300">Aqua or Tix</span>
+                                    </div>
+                                    <div class="flex items-baseline justify-between gap-2 border-b border-slate-800 pb-1.5">
+                                        <span class="text-xs text-slate-400">Total Aqua Coins</span>
+                                        <span id="water-total-aqua" class="font-display text-lg sm:text-xl font-bold text-cyan-300 break-all text-right">0</span>
+                                    </div>
+                                    <div class="flex items-baseline justify-between gap-2">
+                                        <span class="text-xs text-slate-400">Total Tickets</span>
+                                        <span id="water-total-tickets" class="font-display text-lg sm:text-xl font-bold text-amber-400 break-all text-right">0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <h3 class="font-display text-sm font-bold text-white">Selected Water Lots &amp; Currency</h3>
+                                    <span id="water-breakdown-count" class="text-[11px] font-mono text-slate-400">0 lots</span>
+                                </div>
+                                <div id="water-breakdown-list" class="space-y-1.5 max-h-64 overflow-y-auto text-xs">
+                                    <p class="text-slate-500 italic py-3 text-center">Click any Water Park lot on the map to add it.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Water Park Diagram (No Row Labels, Free instead of Given) -->
+                        <div class="lg:col-span-7 bg-slate-950/90 border border-slate-800 rounded-2xl p-3 sm:p-5 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+                                <div>
+                                    <h3 class="font-display text-base sm:text-lg font-bold text-white">Water Park Map (16 Lots)</h3>
+                                    <p class="text-[11px] text-slate-400">Tap lots to toggle selection. Use Aqua Coins or Tickets anytime.</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2.5 text-[10px]">
+                                    <span class="inline-flex items-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded bg-cyan-500/30 border border-cyan-400 inline-block"></span>Selected</span>
+                                    <span class="inline-flex items-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded bg-emerald-500/20 border border-emerald-500/50 inline-block"></span>Free</span>
+                                </div>
+                            </div>
+
+                            <div id="water-lots-grid" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- ================= CALCULATOR PANEL 1: ENTERTAINER REWARDS ================= -->
@@ -1278,6 +1528,542 @@
             }
         };
 
+        // ================= PARK EXPANSION CALCULATOR (MAIN PARK + WATER PARK) =================
+        let activeExpansionPark = 'main'; // 'main' | 'water'
+
+        // Main Park: 48 lots (8 rows x 6 cols)
+        const EXPANSION_LOT_LAYOUT = [
+            [
+                { id: 43, coins: 8_100_000_000, labelCoins: '8.10B', reqLevel: 360, tickets: 2000 },
+                { id: 44, coins: 10_000_000_000, labelCoins: '10.0B', reqLevel: 380, tickets: 2000 },
+                { id: 45, coins: 12_000_000_000, labelCoins: '12.0B', reqLevel: 400, tickets: 2000 },
+                { id: 46, coins: 14_000_000_000, labelCoins: '14.0B', reqLevel: 450, tickets: 2000 },
+                { id: 47, coins: 16_000_000_000, labelCoins: '16.0B', reqLevel: 500, tickets: 2000 },
+                { id: 48, coins: 20_000_000_000, labelCoins: '20.0B', reqLevel: 600, tickets: 2000 }
+            ],
+            [
+                { id: 37, coins: 1_100_000_000, labelCoins: '1.10B', reqLevel: 240, tickets: 2000 },
+                { id: 38, coins: 2_100_000_000, labelCoins: '2.10B', reqLevel: 260, tickets: 2000 },
+                { id: 39, coins: 3_100_000_000, labelCoins: '3.10B', reqLevel: 280, tickets: 2000 },
+                { id: 40, coins: 4_100_000_000, labelCoins: '4.10B', reqLevel: 300, tickets: 2000 },
+                { id: 41, coins: 5_100_000_000, labelCoins: '5.10B', reqLevel: 320, tickets: 2000 },
+                { id: 42, coins: 7_100_000_000, labelCoins: '7.10B', reqLevel: 340, tickets: 2000 }
+            ],
+            [
+                { id: 31, coins: 440_000_000, labelCoins: '440M', reqLevel: 170, tickets: 2000 },
+                { id: 32, coins: 520_000_000, labelCoins: '520M', reqLevel: 180, tickets: 2000 },
+                { id: 33, coins: 610_000_000, labelCoins: '610M', reqLevel: 190, tickets: 2000 },
+                { id: 34, coins: 720_000_000, labelCoins: '720M', reqLevel: 200, tickets: 2000 },
+                { id: 35, coins: 850_000_000, labelCoins: '850M', reqLevel: 210, tickets: 2000 },
+                { id: 36, coins: 1_020_000_000, labelCoins: '1.02B', reqLevel: 220, tickets: 2000 }
+            ],
+            [
+                { id: 25, coins: 140_000_000, labelCoins: '140M', reqLevel: 110, tickets: 1290 },
+                { id: 26, coins: 180_000_000, labelCoins: '180M', reqLevel: 120, tickets: 1410 },
+                { id: 27, coins: 220_000_000, labelCoins: '220M', reqLevel: 130, tickets: 1530 },
+                { id: 28, coins: 260_000_000, labelCoins: '260M', reqLevel: 140, tickets: 1650 },
+                { id: 29, coins: 310_000_000, labelCoins: '310M', reqLevel: 150, tickets: 1790 },
+                { id: 30, coins: 370_000_000, labelCoins: '370M', reqLevel: 160, tickets: 1930 }
+            ],
+            [
+                { id: 23, coins: 94_000_000, labelCoins: '94M', reqLevel: 95, tickets: 1090 },
+                { id: 13, coins: 17_000_000, labelCoins: '17M', reqLevel: 45, tickets: 360 },
+                { id: 14, coins: 21_000_000, labelCoins: '21M', reqLevel: 50, tickets: 420 },
+                { id: 15, coins: 25_000_000, labelCoins: '25M', reqLevel: 55, tickets: 480 },
+                { id: 16, coins: 30_000_000, labelCoins: '30M', reqLevel: 60, tickets: 540 },
+                { id: 24, coins: 110_000_000, labelCoins: '110M', reqLevel: 100, tickets: 1190 }
+            ],
+            [
+                { id: 21, coins: 70_000_000, labelCoins: '70M', reqLevel: 85, tickets: 910 },
+                { id: 9,  coins: 6_000_000,  labelCoins: '6M',  reqLevel: 25, tickets: 170 },
+                { id: 10, coins: 8_000_000,  labelCoins: '8M',  reqLevel: 30, tickets: 210 },
+                { id: 11, coins: 11_000_000, labelCoins: '11M', reqLevel: 35, tickets: 260 },
+                { id: 12, coins: 14_000_000, labelCoins: '14M', reqLevel: 40, tickets: 310 },
+                { id: 22, coins: 81_000_000, labelCoins: '81M', reqLevel: 90, tickets: 990 }
+            ],
+            [
+                { id: 19, coins: 51_000_000, labelCoins: '51M', reqLevel: 75, tickets: 750 },
+                { id: 7,  coins: 2_000_000,  labelCoins: '2M',  reqLevel: 15, tickets: 90 },
+                { id: 3,  coins: 25_000,     labelCoins: '25K', reqLevel: 12, tickets: 15 },
+                { id: 4,  coins: 25_000,     labelCoins: '25K', reqLevel: 12, tickets: 15 },
+                { id: 8,  coins: 4_000_000,  labelCoins: '4M',  reqLevel: 20, tickets: 130 },
+                { id: 20, coins: 60_000_000, labelCoins: '60M', reqLevel: 80, tickets: 830 }
+            ],
+            [
+                { id: 17, coins: 36_000_000, labelCoins: '36M',  reqLevel: 65, tickets: 610 },
+                { id: 5,  coins: 250_000,    labelCoins: '250K', reqLevel: 13, tickets: 30 },
+                { id: 1,  coins: 0,          labelCoins: 'Free', reqLevel: 0,  tickets: 0, isStarting: true },
+                { id: 2,  coins: 0,          labelCoins: 'Free', reqLevel: 0,  tickets: 0, isStarting: true },
+                { id: 6,  coins: 500_000,    labelCoins: '500K', reqLevel: 14, tickets: 60 },
+                { id: 18, coins: 43_000_000, labelCoins: '43M',  reqLevel: 70, tickets: 680 }
+            ]
+        ];
+        const EXPANSION_LOTS_BY_ID = new Map();
+        EXPANSION_LOT_LAYOUT.flat().forEach(lot => EXPANSION_LOTS_BY_ID.set(lot.id, lot));
+        let selectedExpansionLotIds = new Set();
+        let expansionUnmetMode = 'tickets';
+
+        // Water Park: 16 lots (4x4 grid above ENTRANCE, no row labels, Given = Free)
+        const WATER_PARK_ROWS = [
+            [
+                { id: 'wp-13', code: 'W13', coins: 2_000_000_000, labelCoins: '2,000,000,000', shortCoins: '2.00B', tickets: 2500, isGiven: false },
+                { id: 'wp-14', code: 'W14', coins: 3_000_000_000, labelCoins: '3,000,000,000', shortCoins: '3.00B', tickets: 3000, isGiven: false },
+                { id: 'wp-15', code: 'W15', coins: 4_000_000_000, labelCoins: '4,000,000,000', shortCoins: '4.00B', tickets: 3500, isGiven: false },
+                { id: 'wp-16', code: 'W16', coins: 5_000_000_000, labelCoins: '5,000,000,000', shortCoins: '5.00B', tickets: 4000, isGiven: false }
+            ],
+            [
+                { id: 'wp-09', code: 'W09', coins: 100_000_000,   labelCoins: '100,000,000',   shortCoins: '100M',  tickets: 1000, isGiven: false },
+                { id: 'wp-10', code: 'W10', coins: 250_000_000,   labelCoins: '250,000,000',   shortCoins: '250M',  tickets: 1500, isGiven: false },
+                { id: 'wp-11', code: 'W11', coins: 500_000_000,   labelCoins: '500,000,000',   shortCoins: '500M',  tickets: 1750, isGiven: false },
+                { id: 'wp-12', code: 'W12', coins: 1_000_000_000, labelCoins: '1,000,000,000', shortCoins: '1.00B', tickets: 2000, isGiven: false }
+            ],
+            [
+                { id: 'wp-05', code: 'W05', coins: 10_000_000, labelCoins: '10,000,000', shortCoins: '10M',  tickets: 250, isGiven: false },
+                { id: 'wp-06', code: 'W06', coins: 0,          labelCoins: 'Free',       shortCoins: 'Free', tickets: 0,   isGiven: true },
+                { id: 'wp-07', code: 'W07', coins: 0,          labelCoins: 'Free',       shortCoins: 'Free', tickets: 0,   isGiven: true },
+                { id: 'wp-08', code: 'W08', coins: 50_000_000, labelCoins: '50,000,000', shortCoins: '50M',  tickets: 500, isGiven: false }
+            ],
+            [
+                { id: 'wp-01', code: 'W01', coins: 1_000_000, labelCoins: '1,000,000', shortCoins: '1M',   tickets: 50,  isGiven: false },
+                { id: 'wp-02', code: 'W02', coins: 0,         labelCoins: 'Free',      shortCoins: 'Free', tickets: 0,   isGiven: true },
+                { id: 'wp-03', code: 'W03', coins: 0,         labelCoins: 'Free',      shortCoins: 'Free', tickets: 0,   isGiven: true },
+                { id: 'wp-04', code: 'W04', coins: 5_000_000, labelCoins: '5,000,000', shortCoins: '5M',   tickets: 100, isGiven: false }
+            ]
+        ];
+        const WATER_LOTS_BY_ID = new Map();
+        WATER_PARK_ROWS.flat().forEach(lot => WATER_LOTS_BY_ID.set(lot.id, lot));
+
+        let selectedWaterLotIds = new Set();
+        let waterLotCurrencyMap = new Map();
+        WATER_LOTS_BY_ID.forEach((lot, id) => {
+            if (!lot.isGiven) waterLotCurrencyMap.set(id, 'coins');
+        });
+
+        function formatLotNum(id) {
+            return String(id).padStart(2, '0');
+        }
+
+        function switchExpansionPark(parkType) {
+            activeExpansionPark = parkType === 'water' ? 'water' : 'main';
+
+            const mainTab = document.getElementById('expansion-park-main-btn');
+            const waterTab = document.getElementById('expansion-park-water-btn');
+            const mainPanel = document.getElementById('expansion-main-panel');
+            const waterPanel = document.getElementById('expansion-water-panel');
+
+            const activeTabClass = 'px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition-all flex items-center gap-2';
+            const inactiveTabClass = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition-all flex items-center gap-2';
+
+            if (activeExpansionPark === 'water') {
+                if (mainTab) mainTab.className = inactiveTabClass;
+                if (waterTab) waterTab.className = activeTabClass;
+                if (mainPanel) mainPanel.classList.add('hidden');
+                if (waterPanel) {
+                    waterPanel.classList.remove('hidden');
+                    waterPanel.classList.add('grid');
+                }
+                updateWaterParkUI();
+            } else {
+                if (mainTab) mainTab.className = activeTabClass;
+                if (waterTab) waterTab.className = inactiveTabClass;
+                if (mainPanel) {
+                    mainPanel.classList.remove('hidden');
+                    mainPanel.classList.add('grid');
+                }
+                if (waterPanel) {
+                    waterPanel.classList.add('hidden');
+                    waterPanel.classList.remove('grid');
+                }
+                updateExpansionUI();
+            }
+        }
+
+        function getExpansionPlayerLevel() {
+            const el = document.getElementById('expansion-player-level');
+            if (!el) return null;
+            const raw = el.value.trim();
+            if (raw === '') return null;
+            const n = Number(raw);
+            if (!Number.isFinite(n) || n < 1) return null;
+            return Math.floor(n);
+        }
+
+        function expansionMeetsLevel(lot, playerLevel) {
+            if (!lot.reqLevel || lot.reqLevel <= 0) return true;
+            if (playerLevel === null) return false;
+            return playerLevel >= lot.reqLevel;
+        }
+
+        function toggleExpansionLot(lotId) {
+            if (selectedExpansionLotIds.has(lotId)) {
+                selectedExpansionLotIds.delete(lotId);
+            } else {
+                selectedExpansionLotIds.add(lotId);
+            }
+            updateExpansionUI();
+        }
+
+        function setExpansionUnmetMode(mode) {
+            expansionUnmetMode = mode;
+            const tixBtn = document.getElementById('expansion-mode-tickets-btn');
+            const coinsBtn = document.getElementById('expansion-mode-coins-btn');
+            if (tixBtn && coinsBtn) {
+                if (mode === 'tickets') {
+                    tixBtn.className = 'px-3 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all';
+                    coinsBtn.className = 'px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition-all';
+                } else {
+                    coinsBtn.className = 'px-3 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all';
+                    tixBtn.className = 'px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition-all';
+                }
+            }
+            updateExpansionUI();
+        }
+
+        function updateExpansionUI() {
+            const gridEl = document.getElementById('expansion-lots-grid');
+            if (!gridEl) return;
+            const playerLevel = getExpansionPlayerLevel();
+            gridEl.innerHTML = '';
+
+            EXPANSION_LOT_LAYOUT.flat().forEach(lot => {
+                const isSelected = selectedExpansionLotIds.has(lot.id);
+                const levelMet = expansionMeetsLevel(lot, playerLevel);
+                const hasLock = lot.reqLevel > 0;
+
+                let cardStyle = 'bg-slate-900/95 border-slate-800 hover:border-slate-600';
+                if (isSelected) {
+                    cardStyle = 'bg-amber-500/15 border-amber-400 ring-2 ring-amber-400/50 shadow-md shadow-amber-500/10';
+                } else if (playerLevel !== null && hasLock) {
+                    cardStyle = levelMet
+                        ? 'bg-emerald-950/30 border-emerald-700/50 hover:border-emerald-500/70'
+                        : 'bg-rose-950/30 border-rose-800/50 hover:border-rose-500/70';
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `lot-card text-left rounded-xl border p-2 flex flex-col justify-between min-h-[88px] sm:min-h-[96px] ${cardStyle}`;
+                btn.addEventListener('click', () => toggleExpansionLot(lot.id));
+
+                const reqLabel = lot.isStarting ? 'Start' : `L${lot.reqLevel}`;
+                const tixLabel = lot.isStarting ? '—' : `${lot.tickets.toLocaleString('en-US')} tix`;
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="font-display text-xs sm:text-sm font-bold ${isSelected ? 'text-amber-300' : 'text-white'}">${formatLotNum(lot.id)}.</span>
+                        <span class="text-[9px] font-mono px-1.5 py-0.5 rounded ${
+                            lot.isStarting || (playerLevel !== null && levelMet)
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : 'bg-slate-800 text-slate-300'
+                        }">${reqLabel}</span>
+                    </div>
+                    <div class="my-0.5">
+                        <div class="font-display text-xs sm:text-sm font-bold ${lot.isStarting ? 'text-emerald-400' : 'text-white'}">${lot.labelCoins}</div>
+                        <div class="text-[9px] text-slate-400 font-mono">${tixLabel}</div>
+                    </div>
+                    <div class="flex items-center justify-between text-[9px] pt-0.5 border-t border-slate-800/70">
+                        <span class="${isSelected ? 'text-amber-300 font-bold' : 'text-slate-500'}">${isSelected ? 'Selected' : 'Select'}</span>
+                        ${
+                            playerLevel !== null && hasLock
+                                ? `<span class="${levelMet ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${levelMet ? 'Met' : 'Locked'}</span>`
+                                : ''
+                        }
+                    </div>
+                `;
+                gridEl.appendChild(btn);
+            });
+
+            const sortedLots = Array.from(selectedExpansionLotIds)
+                .map(id => EXPANSION_LOTS_BY_ID.get(id))
+                .filter(Boolean)
+                .sort((a, b) => a.id - b.id);
+
+            const countEl = document.getElementById('expansion-lot-count');
+            const listEl = document.getElementById('expansion-lot-list');
+            const maxLevelEl = document.getElementById('expansion-max-level');
+            const verdictEl = document.getElementById('expansion-level-verdict');
+            const totalCoinsEl = document.getElementById('expansion-total-coins');
+            const totalTicketsEl = document.getElementById('expansion-total-tickets');
+            const pillEl = document.getElementById('expansion-eligibility-pill');
+            const ruleNoteEl = document.getElementById('expansion-rule-note');
+            const statusEl = document.getElementById('expansion-level-status');
+            const breakdownListEl = document.getElementById('expansion-breakdown-list');
+            const breakdownCountEl = document.getElementById('expansion-breakdown-count');
+
+            countEl.textContent = String(sortedLots.length);
+            breakdownCountEl.textContent = `${sortedLots.length} ${sortedLots.length === 1 ? 'lot' : 'lots'}`;
+
+            if (sortedLots.length === 0) {
+                listEl.textContent = 'None';
+                maxLevelEl.textContent = '—';
+                verdictEl.textContent = 'Select lots';
+                totalCoinsEl.textContent = '0';
+                totalTicketsEl.textContent = '0';
+                pillEl.textContent = 'No Selection';
+                pillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-800 text-slate-300';
+                ruleNoteEl.textContent = 'Unlocked lots use coins; tickets only apply to lots above your player level.';
+                statusEl.textContent = 'Enter your player level to compare against each lot\'s level requirement.';
+                breakdownListEl.innerHTML = '<p class="text-slate-500 italic py-3 text-center">Click any lot on the map to add it.</p>';
+                return;
+            }
+
+            listEl.textContent = sortedLots.map(l => formatLotNum(l.id)).join(', ');
+            const highestReqLevel = sortedLots.reduce((acc, lot) => Math.max(acc, lot.reqLevel || 0), 0);
+            maxLevelEl.textContent = highestReqLevel > 0 ? `Lvl ${highestReqLevel}` : 'Lvl 0';
+
+            let totalCoins = 0;
+            let totalTickets = 0;
+            let unmetCount = 0;
+            let metCount = 0;
+            breakdownListEl.innerHTML = '';
+
+            sortedLots.forEach(lot => {
+                const hasLock = lot.reqLevel > 0;
+                const unlocked = !hasLock || (playerLevel !== null && playerLevel >= lot.reqLevel);
+                let rowCostHtml = '';
+
+                if (lot.isStarting) {
+                    rowCostHtml = `<span class="text-emerald-400 font-mono font-semibold">Free</span>`;
+                } else if (unlocked) {
+                    metCount++;
+                    totalCoins += lot.coins;
+                    rowCostHtml = `<span class="text-emerald-400 font-mono font-semibold">${lot.labelCoins} coins</span>`;
+                } else {
+                    unmetCount++;
+                    if (expansionUnmetMode === 'tickets') {
+                        totalTickets += lot.tickets;
+                        rowCostHtml = playerLevel === null
+                            ? `<span class="text-amber-300 font-mono font-semibold">${lot.tickets.toLocaleString('en-US')} tix</span> <span class="text-slate-500 font-mono">/ ${lot.labelCoins}</span>`
+                            : `<span class="text-amber-400 font-mono font-semibold">${lot.tickets.toLocaleString('en-US')} tickets</span>`;
+                    } else {
+                        totalCoins += lot.coins;
+                        rowCostHtml = `<span class="text-emerald-400 font-mono font-semibold">${lot.labelCoins} coins</span>`;
+                    }
+                }
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-slate-900 border border-slate-800/90 rounded-lg px-2.5 py-1.5';
+                row.innerHTML = `
+                    <div>
+                        <span class="font-display font-bold text-white mr-1">Lot ${formatLotNum(lot.id)}</span>
+                        <span class="text-[11px] text-slate-400 font-mono">${lot.reqLevel > 0 ? `Req Lvl ${lot.reqLevel}` : 'Starting'}</span>
+                    </div>
+                    <div>${rowCostHtml}</div>
+                `;
+                breakdownListEl.appendChild(row);
+            });
+
+            totalCoinsEl.textContent = totalCoins.toLocaleString('en-US');
+            totalTicketsEl.textContent = totalTickets.toLocaleString('en-US');
+
+            if (playerLevel === null) {
+                statusEl.textContent = 'No player level entered — enter your level to check coins-only eligibility.';
+                verdictEl.textContent = 'Enter level';
+                pillEl.textContent = 'Level Not Entered';
+                pillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-800 text-amber-300';
+                ruleNoteEl.textContent = 'Enter your player level to see which lots are coins-only vs. ticket-eligible.';
+            } else if (playerLevel >= highestReqLevel) {
+                statusEl.textContent = `Level ${playerLevel} meets highest requirement (Lvl ${highestReqLevel}) — coins only.`;
+                verdictEl.textContent = `Lvl ${playerLevel} meets max`;
+                pillEl.textContent = 'Level Met · Coins Only';
+                pillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300';
+                ruleNoteEl.textContent = 'You meet the required level for all selected lots; tickets are not used.';
+            } else {
+                statusEl.textContent = `Level ${playerLevel} is below highest requirement (Lvl ${highestReqLevel}) — ${unmetCount} lot(s) unmet.`;
+                verdictEl.textContent = `Need Lvl ${highestReqLevel}`;
+                pillEl.textContent = 'Level Unmet';
+                pillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-500/20 text-rose-300';
+                ruleNoteEl.textContent = `${metCount} unlocked lot(s) use coins; ${unmetCount} higher-level lot(s) ${expansionUnmetMode === 'tickets' ? 'use tickets' : 'use coins'}.`;
+            }
+        }
+
+        function toggleWaterLot(lotId) {
+            if (selectedWaterLotIds.has(lotId)) {
+                selectedWaterLotIds.delete(lotId);
+            } else {
+                selectedWaterLotIds.add(lotId);
+            }
+            updateWaterParkUI();
+        }
+
+        function setWaterLotCurrency(lotId, currency) {
+            if (WATER_LOTS_BY_ID.get(lotId)?.isGiven) return;
+            waterLotCurrencyMap.set(lotId, currency === 'tickets' ? 'tickets' : 'coins');
+            updateWaterParkUI();
+        }
+
+        function setAllWaterLotsCurrency(currency) {
+            const target = currency === 'tickets' ? 'tickets' : 'coins';
+            WATER_LOTS_BY_ID.forEach((lot, id) => {
+                if (!lot.isGiven) waterLotCurrencyMap.set(id, target);
+            });
+            updateWaterParkUI();
+        }
+
+        function updateWaterParkUI() {
+            const gridContainer = document.getElementById('water-lots-grid');
+            if (!gridContainer) return;
+            gridContainer.innerHTML = '';
+
+            WATER_PARK_ROWS.forEach(rowLots => {
+                const fourCols = document.createElement('div');
+                fourCols.className = 'grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2';
+
+                rowLots.forEach(lot => {
+                    const isSelected = selectedWaterLotIds.has(lot.id);
+                    const chosenCurrency = waterLotCurrencyMap.get(lot.id) || 'coins';
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+
+                    if (lot.isGiven) {
+                        btn.className = `lot-card text-center rounded-xl border p-2 flex flex-col justify-between min-h-[88px] sm:min-h-[96px] ${
+                            isSelected
+                                ? 'bg-emerald-500/20 border-emerald-400 ring-2 ring-emerald-400/50'
+                                : 'bg-emerald-950/30 border-emerald-700/50 hover:border-emerald-500/70'
+                        }`;
+                        btn.addEventListener('click', () => toggleWaterLot(lot.id));
+                        btn.innerHTML = `
+                            <div class="flex items-center justify-between gap-1 text-[9px]">
+                                <span class="font-mono text-slate-400">${lot.code}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold uppercase">Free</span>
+                            </div>
+                            <div class="my-0.5">
+                                <div class="font-display text-xs sm:text-sm font-bold text-emerald-400">Free</div>
+                                <div class="text-[9px] text-slate-400 font-mono">0 Cost</div>
+                            </div>
+                            <div class="text-[9px] pt-0.5 border-t border-slate-800/70 ${isSelected ? 'text-emerald-300 font-bold' : 'text-slate-500'}">
+                                ${isSelected ? 'Selected' : 'Tap to select'}
+                            </div>
+                        `;
+                    } else {
+                        const cardBorder = isSelected
+                            ? 'bg-cyan-500/15 border-cyan-400 ring-2 ring-cyan-400/50 shadow-md shadow-cyan-500/10'
+                            : 'bg-slate-900/95 border-slate-800 hover:border-slate-600';
+                        btn.className = `lot-card text-center rounded-xl border p-2 flex flex-col justify-between min-h-[88px] sm:min-h-[96px] ${cardBorder}`;
+                        btn.addEventListener('click', () => toggleWaterLot(lot.id));
+
+                        const activePriceText = chosenCurrency === 'tickets'
+                            ? `${lot.tickets.toLocaleString('en-US')} Tickets`
+                            : `${lot.shortCoins} Aqua`;
+
+                        btn.innerHTML = `
+                            <div class="flex items-center justify-between gap-1 text-[9px]">
+                                <span class="font-mono text-slate-400">${lot.code}</span>
+                                <span class="px-1.5 py-0.5 rounded font-bold uppercase ${
+                                    chosenCurrency === 'tickets'
+                                        ? 'bg-amber-500/20 text-amber-300'
+                                        : 'bg-cyan-500/20 text-cyan-300'
+                                }">${chosenCurrency === 'tickets' ? 'Tix' : 'Aqua'}</span>
+                            </div>
+                            <div class="my-0.5">
+                                <div class="font-display text-xs sm:text-sm font-bold text-white leading-tight">${activePriceText}</div>
+                                <div class="text-[9px] text-slate-400 font-mono mt-0.5">
+                                    ${chosenCurrency === 'tickets' ? `or ${lot.shortCoins} Aqua` : `or ${lot.tickets.toLocaleString('en-US')} Tix`}
+                                </div>
+                            </div>
+                            <div class="text-[9px] pt-0.5 border-t border-slate-800/70 ${isSelected ? 'text-cyan-300 font-bold' : 'text-slate-500'}">
+                                ${isSelected ? 'Selected' : 'Tap to select'}
+                            </div>
+                        `;
+                    }
+
+                    fourCols.appendChild(btn);
+                });
+
+                gridContainer.appendChild(fourCols);
+            });
+
+            // ENTRANCE reference below the Water Park grid
+            const entranceEl = document.createElement('div');
+            entranceEl.className = 'bg-slate-800/90 border border-slate-600/60 rounded-xl py-2 px-3 text-center';
+            entranceEl.innerHTML = `
+                <span class="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-slate-200">ENTRANCE</span>
+            `;
+            gridContainer.appendChild(entranceEl);
+
+            const sortedWaterLots = Array.from(selectedWaterLotIds)
+                .map(id => WATER_LOTS_BY_ID.get(id))
+                .filter(Boolean);
+
+            const countEl = document.getElementById('water-lot-count');
+            const listEl = document.getElementById('water-lot-list');
+            const levelReqEl = document.getElementById('water-level-req');
+            const totalAquaEl = document.getElementById('water-total-aqua');
+            const totalTicketsEl = document.getElementById('water-total-tickets');
+            const breakdownEl = document.getElementById('water-breakdown-list');
+            const breakdownCountEl = document.getElementById('water-breakdown-count');
+
+            if (countEl) countEl.textContent = String(sortedWaterLots.length);
+            if (breakdownCountEl) breakdownCountEl.textContent = `${sortedWaterLots.length} ${sortedWaterLots.length === 1 ? 'lot' : 'lots'}`;
+            if (levelReqEl) levelReqEl.textContent = 'None';
+
+            if (sortedWaterLots.length === 0) {
+                if (listEl) listEl.textContent = 'None';
+                if (totalAquaEl) totalAquaEl.textContent = '0';
+                if (totalTicketsEl) totalTicketsEl.textContent = '0';
+                if (breakdownEl) {
+                    breakdownEl.innerHTML = '<p class="text-slate-500 italic py-3 text-center">Click any Water Park lot on the map to add it.</p>';
+                }
+                return;
+            }
+
+            if (listEl) listEl.textContent = sortedWaterLots.map(l => l.code).join(', ');
+
+            let totalAqua = 0;
+            let totalTickets = 0;
+            if (breakdownEl) breakdownEl.innerHTML = '';
+
+            sortedWaterLots.forEach(lot => {
+                const chosenCurrency = waterLotCurrencyMap.get(lot.id) || 'coins';
+                let costLabel = `<span class="text-emerald-400 font-mono font-semibold">Free</span>`;
+
+                if (lot.isGiven) {
+                    costLabel = `<span class="text-emerald-400 font-mono font-semibold">Free</span>`;
+                } else if (chosenCurrency === 'tickets') {
+                    totalTickets += lot.tickets;
+                    costLabel = `<span class="text-amber-400 font-mono font-semibold">${lot.tickets.toLocaleString('en-US')} Tickets</span>`;
+                } else {
+                    totalAqua += lot.coins;
+                    costLabel = `<span class="text-cyan-300 font-mono font-semibold">${lot.labelCoins} Aqua Coins</span>`;
+                }
+
+                if (breakdownEl) {
+                    const item = document.createElement('div');
+                    item.className = 'flex items-center justify-between gap-2 bg-slate-900 border border-slate-800/90 rounded-lg px-2.5 py-1.5';
+
+                    const toggleHtml = lot.isGiven
+                        ? `<span class="text-[10px] font-mono text-emerald-400">Free</span>`
+                        : `<div class="inline-flex rounded-md overflow-hidden border border-slate-700 text-[10px] font-bold">
+                            <button type="button" data-wp-curr-id="${lot.id}" data-wp-curr="coins"
+                                class="px-2 py-1 ${chosenCurrency === 'coins' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'}">Aqua</button>
+                            <button type="button" data-wp-curr-id="${lot.id}" data-wp-curr="tickets"
+                                class="px-2 py-1 ${chosenCurrency === 'tickets' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'}">Tix</button>
+                           </div>`;
+
+                    item.innerHTML = `
+                        <div class="min-w-0">
+                            <span class="font-display font-bold text-white mr-1">${lot.code}</span>
+                            <div class="text-[11px] mt-0.5 break-all">${costLabel}</div>
+                        </div>
+                        <div class="shrink-0">${toggleHtml}</div>
+                    `;
+                    breakdownEl.appendChild(item);
+                }
+            });
+
+            if (breakdownEl) {
+                breakdownEl.querySelectorAll('[data-wp-curr-id]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        setWaterLotCurrency(btn.getAttribute('data-wp-curr-id'), btn.getAttribute('data-wp-curr'));
+                    });
+                });
+            }
+
+            if (totalAquaEl) totalAquaEl.textContent = totalAqua.toLocaleString('en-US');
+            if (totalTicketsEl) totalTicketsEl.textContent = totalTickets.toLocaleString('en-US');
+        }
+
         async function fetchListings() {
             try {
                 const response = await fetch(SCRIPT_URL);
@@ -1341,18 +2127,21 @@
             const corpBtn = document.getElementById('select-calc-corp');
             const stampsBtn = document.getElementById('select-calc-stamps');
             const upgradeBtn = document.getElementById('select-calc-upgrade');
+            const expBtn = document.getElementById('select-calc-expansion');
 
             const entBadge = document.getElementById('badge-calc-entertainer');
             const mallBadge = document.getElementById('badge-calc-mall');
             const corpBadge = document.getElementById('badge-calc-corp');
             const stampsBadge = document.getElementById('badge-calc-stamps');
             const upgradeBadge = document.getElementById('badge-calc-upgrade');
+            const expBadge = document.getElementById('badge-calc-expansion');
 
             const entPanel = document.getElementById('calc-panel-entertainer');
             const mallPanel = document.getElementById('calc-panel-mall');
             const corpPanel = document.getElementById('calc-panel-corp');
             const stampsPanel = document.getElementById('calc-panel-stamps');
             const upgradePanel = document.getElementById('calc-panel-upgrade');
+            const expPanel = document.getElementById('calc-panel-expansion');
 
             const inactiveBtn = 'text-left p-4 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 transition-all flex items-start gap-3.5';
             const inactiveBadge = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold uppercase';
@@ -1362,18 +2151,21 @@
             if (corpPanel) corpPanel.classList.add('hidden');
             if (stampsPanel) stampsPanel.classList.add('hidden');
             if (upgradePanel) upgradePanel.classList.add('hidden');
+            if (expPanel) expPanel.classList.add('hidden');
 
             if (entBtn) entBtn.className = inactiveBtn;
             if (mallBtn) mallBtn.className = inactiveBtn;
             if (corpBtn) corpBtn.className = inactiveBtn;
             if (stampsBtn) stampsBtn.className = inactiveBtn;
             if (upgradeBtn) upgradeBtn.className = inactiveBtn;
+            if (expBtn) expBtn.className = inactiveBtn;
 
             if (entBadge) { entBadge.className = inactiveBadge; entBadge.textContent = 'Tool'; }
             if (mallBadge) { mallBadge.className = inactiveBadge; mallBadge.textContent = 'Tool'; }
             if (corpBadge) { corpBadge.className = inactiveBadge; corpBadge.textContent = 'Tool'; }
             if (stampsBadge) { stampsBadge.className = inactiveBadge; stampsBadge.textContent = 'Tool'; }
             if (upgradeBadge) { upgradeBadge.className = inactiveBadge; upgradeBadge.textContent = 'Tool'; }
+            if (expBadge) { expBadge.className = inactiveBadge; expBadge.textContent = 'Tool'; }
 
             if (toolName === 'entertainer') {
                 entPanel.classList.remove('hidden');
@@ -1406,6 +2198,15 @@
                     upgradeBadge.textContent = 'Selected';
                 }
                 calculateUpgradeCost();
+            } else if (toolName === 'expansion') {
+                if (expPanel) expPanel.classList.remove('hidden');
+                if (expBtn) expBtn.className = 'text-left p-4 rounded-xl bg-slate-900 border-2 border-sky-500 shadow-lg shadow-sky-500/10 transition-all flex items-start gap-3.5';
+                if (expBadge) {
+                    expBadge.className = 'px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold uppercase';
+                    expBadge.textContent = 'Selected';
+                }
+                if (activeExpansionPark === 'water') updateWaterParkUI();
+                else updateExpansionUI();
             } else {
                 mallPanel.classList.remove('hidden');
                 if (mallBtn) mallBtn.className = 'text-left p-4 rounded-xl bg-slate-900 border-2 border-blue-500 shadow-lg shadow-blue-500/10 transition-all flex items-start gap-3.5';
@@ -2494,11 +3295,38 @@
             const selCorp = document.getElementById('select-calc-corp');
             const selStamps = document.getElementById('select-calc-stamps');
             const selUpgrade = document.getElementById('select-calc-upgrade');
+            const selExp = document.getElementById('select-calc-expansion');
             if (selEnt) selEnt.addEventListener('click', () => switchCalculatorTool('entertainer'));
             if (selMall) selMall.addEventListener('click', () => switchCalculatorTool('mall'));
             if (selCorp) selCorp.addEventListener('click', () => switchCalculatorTool('corp'));
             if (selStamps) selStamps.addEventListener('click', () => switchCalculatorTool('stamps'));
             if (selUpgrade) selUpgrade.addEventListener('click', () => switchCalculatorTool('upgrade'));
+            if (selExp) selExp.addEventListener('click', () => switchCalculatorTool('expansion'));
+
+            // Park Expansion calculator listeners
+            document.getElementById('expansion-park-main-btn')?.addEventListener('click', () => switchExpansionPark('main'));
+            document.getElementById('expansion-park-water-btn')?.addEventListener('click', () => switchExpansionPark('water'));
+            document.getElementById('expansion-player-level')?.addEventListener('input', updateExpansionUI);
+            document.getElementById('expansion-mode-tickets-btn')?.addEventListener('click', () => setExpansionUnmetMode('tickets'));
+            document.getElementById('expansion-mode-coins-btn')?.addEventListener('click', () => setExpansionUnmetMode('coins'));
+            document.getElementById('expansion-sample-btn')?.addEventListener('click', () => {
+                selectedExpansionLotIds = new Set([3, 5, 7, 9, 13]);
+                updateExpansionUI();
+            });
+            document.getElementById('expansion-clear-btn')?.addEventListener('click', () => {
+                selectedExpansionLotIds.clear();
+                updateExpansionUI();
+            });
+            document.getElementById('water-all-aqua-btn')?.addEventListener('click', () => setAllWaterLotsCurrency('coins'));
+            document.getElementById('water-all-tickets-btn')?.addEventListener('click', () => setAllWaterLotsCurrency('tickets'));
+            document.getElementById('water-sample-btn')?.addEventListener('click', () => {
+                selectedWaterLotIds = new Set(['wp-01', 'wp-02', 'wp-05', 'wp-09']);
+                updateWaterParkUI();
+            });
+            document.getElementById('water-clear-btn')?.addEventListener('click', () => {
+                selectedWaterLotIds.clear();
+                updateWaterParkUI();
+            });
 
             // Entertainer calculator listeners
             const entInput = document.getElementById('entertainer-level-input');
@@ -2898,6 +3726,8 @@
             calculateFreeStamps();
             calculateUpgradeCost();
             renderCorpCardsTable();
+            updateExpansionUI();
+            updateWaterParkUI();
             fetchListings();
         });
     </script>
