@@ -1506,7 +1506,7 @@
                 <div class="p-5 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900/95 backdrop-blur z-20">
                     <div>
                         <span id="pp-corp-badge" class="text-xs text-amber-400 font-bold uppercase tracking-wider">Corporation Member</span>
-                        <h3 id="pp-player-name" class="font-display text-2xl font-bold text-white">Player Profile</h3>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1"><h3 id="pp-player-name" class="font-display text-2xl font-bold text-white">Player Profile</h3><div id="pp-dc-badge"></div></div>
                         <div id="pp-player-uid" class="text-xs font-mono text-slate-400 mt-0.5"></div>
                     </div>
                     <button type="button" id="close-player-profile-btn" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
@@ -2597,7 +2597,8 @@
             activeTab: 'cross',
             gainsPeriod: 'weekly',
             gainsDomain: 'dc',
-            totalsDomain: 'dc',
+            totalsDomain: 'rank',
+            gainsWeek: null, gainsMonth: null, gainsYear: null, avgMode: 'six',
             pbPeriod: 'weekly'
         };
         let corpStatsPromise = null;
@@ -2717,7 +2718,10 @@
         }
 
         // A gap longer than this many days between a member's weekly rows is treated as leaving & rejoining
-        const REJOIN_GAP_DAYS = 14;
+        const REJOIN_GAP_DAYS = 14; // legacy, no longer used
+        // Optional hard-coded DC exemptions (roster columns "DC Override Start"/"DC Override End" take priority):
+        // const DC_OVERRIDES = { 'UID_HERE': { start: '6/1/2026', end: '' } };
+        const DC_OVERRIDES = {};
 
         function buildCorpAnalytics(corpId) {
             const bundle = corpStatsStore.corpData[corpId];
@@ -2736,7 +2740,7 @@
                 if (nick) rosterByNick[nick.toLowerCase()] = entry;
             });
 
-            const rawSnaps = [];
+            let rawSnaps = [];
             mdl.forEach(r => {
                 const weekStr = String((r.__cols && r.__cols[0]) || r['Week Start'] || '').trim();
                 const uid = String((r.__cols && r.__cols[1]) || r['UID'] || '').trim();
@@ -2759,6 +2763,8 @@
                 });
             });
 
+            // Blank rows (no CV and no DC) = player not in corp that week -> not a data point
+            rawSnaps = rawSnaps.filter(s => !(s.cv === 0 && s.dc === 0));
             const byUid = {};
             rawSnaps.forEach(s => { (byUid[s.uid] ||= []).push(s); });
             Object.values(byUid).forEach(list => list.sort((a, b) => a.ts - b.ts));
@@ -2769,6 +2775,11 @@
             });
             const weeks = [...weekMap.values()].sort((a, b) => a.ts - b.ts);
             const latestWeek = weeks[weeks.length - 1] || null;
+            // A snapshot only has a valid 'previous' if the player also logged in the immediately preceding report week
+            // and that week is contiguous (no data break). Otherwise it is a fresh baseline.
+            const prevCorpTs = {};
+            weeks.forEach((w, i) => { const pw = weeks[i - 1]; prevCorpTs[w.ts] = (pw && (w.ts - pw.ts) / 86400000 <= 8) ? pw.ts : null; });
+            const last6 = weeks.slice(-6);
 
             const players = {};
             const allMilestones = [];
@@ -2789,16 +2800,15 @@
                 });
                 const isActive = rInfo['Status'] ? String(rInfo['Status']).toLowerCase() === 'active' : (latestWeek && list[list.length - 1].ts === latestWeek.ts);
 
+                const ovStart = parseDateSafe(rInfo['DC Override Start'] || rInfo['DC Exempt From'] || (DC_OVERRIDES[uid] || {}).start);
+                const ovEnd = parseDateSafe(rInfo['DC Override End'] || rInfo['DC Exempt Until'] || (DC_OVERRIDES[uid] || {}).end);
+                const dcExemptAt = ts => !!ovStart && ts >= ovStart.getTime() && (!ovEnd || ts < ovEnd.getTime());
+                const lvlNA = list[0].lvl >= 999;
                 const enriched = list.map((cur, idx) => {
                     let prev = idx > 0 ? list[idx - 1] : null;
                     // Rejoin protection: if a member left and came back, treat the first row after
                     // the gap as a fresh baseline (no gains) instead of counting their totals as gains.
-                    if (prev) {
-                        const gapDays = (cur.ts - prev.ts) / 86400000;
-                        const prevEmpty = prev.lvl === 0 && prev.cv === 0 && prev.dc === 0;
-                        const forcedRejoin = rejoinTsSet.has(cur.ts);
-                        if (gapDays > REJOIN_GAP_DAYS || prevEmpty || forcedRejoin) prev = null;
-                    }
+                    if (prev && (prev.ts !== prevCorpTs[cur.ts] || rejoinTsSet.has(cur.ts))) prev = null;
                     const deltaLvl = prev ? Math.max(0, cur.lvl - prev.lvl) : 0;
                     const deltaCv = prev ? Math.max(0, cur.cv - prev.cv) : 0;
                     const deltaDc = prev ? Math.max(0, cur.dc - prev.dc) : 0;
@@ -2834,6 +2844,8 @@
                         prevLvl: prev ? prev.lvl : cur.lvl,
                         wasMaxLvlAtStart: prev ? prev.lvl >= 999 : cur.lvl >= 999,
                         hasPrev: !!prev,
+                        baseline: !prev,
+                        dcExempt: dcExemptAt(cur.ts),
                         deltaLvl, deltaCv, deltaDc, deltaTc
                     };
                 });
@@ -2853,7 +2865,10 @@
                     milestones: allMilestones.filter(m => m.uid === uid).sort((a, b) => b.ts - a.ts),
                     pbWeekly: { lvl: { val: 0, date: '—', ts: 0 }, cv: { val: 0, date: '—', ts: 0 }, dc: { val: 0, date: '—', ts: 0 } },
                     pbMonthly: { lvl: { val: 0, date: '—' }, cv: { val: 0, date: '—' }, dc: { val: 0, date: '—' } },
-                    streaks: {}
+                    streaks: {},
+                    lvlNA, dcOvStart: ovStart, dcOvEnd: ovEnd,
+                    dcExemptNow: dcExemptAt(latestWeek ? latestWeek.ts : 0),
+                    byTs: Object.fromEntries(enriched.map(e => [e.ts, e]))
                 };
             });
 
@@ -2875,7 +2890,7 @@
                     const p = players[s.uid];
                     if (!s.wasMaxLvlAtStart && s.deltaLvl > p.pbWeekly.lvl.val) p.pbWeekly.lvl = { val: s.deltaLvl, date: w.weekStart, ts: w.ts };
                     if (s.deltaCv > p.pbWeekly.cv.val) p.pbWeekly.cv = { val: s.deltaCv, date: w.weekStart, ts: w.ts };
-                    if (s.deltaDc > p.pbWeekly.dc.val) p.pbWeekly.dc = { val: s.deltaDc, date: w.weekStart, ts: w.ts };
+                    if (!s.dcExempt && s.deltaDc > p.pbWeekly.dc.val) p.pbWeekly.dc = { val: s.deltaDc, date: w.weekStart, ts: w.ts };
                 });
 
                 if (!deltaSnaps.length) return;
@@ -2883,7 +2898,7 @@
                 const lvlEligible = deltaSnaps.filter(s => !s.wasMaxLvlAtStart);
                 const rankLvl = [...lvlEligible].sort((a, b) => b.deltaLvl - a.deltaLvl);
                 const rankCv = [...deltaSnaps].sort((a, b) => b.deltaCv - a.deltaCv);
-                const rankDc = [...deltaSnaps].sort((a, b) => b.deltaDc - a.deltaDc);
+                const rankDc = [...deltaSnaps.filter(s => !s.dcExempt)].sort((a, b) => b.deltaDc - a.deltaDc);
 
                 const top3Lvl = new Set(rankLvl.slice(0, 3).filter(x => x.deltaLvl > 0).map(x => x.uid));
                 const top3Cv = new Set(rankCv.slice(0, 3).filter(x => x.deltaCv > 0).map(x => x.uid));
@@ -2892,11 +2907,11 @@
                 const startLvls = deltaSnaps.map(s => s.prevLvl).sort((a, b) => a - b);
                 const p35Idx = Math.max(0, Math.floor(startLvls.length * 0.35) - 1);
                 const p35LvlThreshold = startLvls[p35Idx] ?? 0;
-                const rookieWinner = deltaSnaps.filter(s => s.prevLvl <= p35LvlThreshold && s.deltaDc > 0).sort((a, b) => b.deltaDc - a.deltaDc)[0] || null;
+                const rookieWinner = deltaSnaps.filter(s => s.prevLvl <= p35LvlThreshold && s.deltaDc > 0 && !s.dcExempt).sort((a, b) => b.deltaDc - a.deltaDc)[0] || null;
 
                 const getRank = (arr, uid) => {
                     const idx = arr.findIndex(x => x.uid === uid);
-                    return idx === -1 ? deltaSnaps.length + 1 : idx + 1;
+                    return idx === -1 ? null : idx + 1;
                 };
                 let risingWinner = null;
                 let bestAvgRank = Infinity;
@@ -2904,7 +2919,9 @@
                     const r1 = getRank(rankLvl, s.uid);
                     const r2 = getRank(rankCv, s.uid);
                     const r3 = getRank(rankDc, s.uid);
-                    const avg = (r1 + r2 + r3) / 3;
+                    const rs = [r1, r2, r3].filter(x => x !== null);
+                    if (!rs.length) return;
+                    const avg = rs.reduce((x, y) => x + y, 0) / rs.length;
                     if (avg < bestAvgRank || (avg === bestAvgRank && risingWinner && s.deltaDc > risingWinner.deltaDc)) {
                         bestAvgRank = avg;
                         risingWinner = { ...s, avgRank: avg };
@@ -2918,7 +2935,7 @@
                     rookieWinner,
                     risingWinner,
                     p35LvlThreshold,
-                    dc1000Set: new Set(deltaSnaps.filter(s => s.deltaDc >= 1000).map(s => s.uid))
+                    dc1000Set: new Set(deltaSnaps.filter(s => s.deltaDc >= 1000 && !s.dcExempt).map(s => s.uid))
                 };
             });
 
@@ -2943,7 +2960,7 @@
                     if (!mSnaps.length) return;
                     const lvlGain = mSnaps.filter(s => !s.wasMaxLvlAtStart).reduce((a, s) => a + s.deltaLvl, 0);
                     const cvGain = mSnaps.reduce((a, s) => a + s.deltaCv, 0);
-                    const dcGain = mSnaps.reduce((a, s) => a + s.deltaDc, 0);
+                    const dcGain = mSnaps.filter(s => !s.dcExempt).reduce((a, s) => a + s.deltaDc, 0);
                     const entryLvl = mSnaps[0].prevLvl;
                     const allMaxLvl = mSnaps.every(s => s.wasMaxLvlAtStart);
 
@@ -2983,10 +3000,10 @@
             });
 
             const streakDefs = [
-                { key: 'dc1000', label: '1,000+ DC Weekly', test: (wa, uid) => wa.dc1000Set.has(uid) },
-                { key: 'top3Dc', label: 'Top 3 Weekly DC', test: (wa, uid) => wa.top3Dc.has(uid) },
+                { key: 'dc1000', dom: 'dc', label: '1,000+ DC Weekly', test: (wa, uid) => wa.dc1000Set.has(uid) },
+                { key: 'top3Dc', dom: 'dc', label: 'Top 3 Weekly DC', test: (wa, uid) => wa.top3Dc.has(uid) },
                 { key: 'top3Cv', label: 'Top 3 Weekly CV', test: (wa, uid) => wa.top3Cv.has(uid) },
-                { key: 'top3Lvl', label: 'Top 3 Weekly Lvl', test: (wa, uid) => wa.top3Lvl.has(uid) },
+                { key: 'top3Lvl', dom: 'lvl', label: 'Top 3 Weekly Lvl', test: (wa, uid) => wa.top3Lvl.has(uid) },
                 { key: 'risingStar', label: 'Rising Star', test: (wa, uid) => wa.risingWinner?.uid === uid },
                 { key: 'rookieWeek', label: 'Rookie of the Week', test: (wa, uid) => wa.rookieWinner?.uid === uid }
             ];
@@ -3002,6 +3019,11 @@
                     let curCount = 0, curStart = '';
                     let bestCount = 0, bestStart = '', bestEnd = '';
                     orderedAwardWeeks.forEach(wa => {
+                        // Streaks pause (neither grow nor reset) on weeks that don't apply: absent / baseline / DC-exempt / maxed Lvl
+                        const sn = p.byTs[wa.ts];
+                        if (!sn || !sn.hasPrev) return;
+                        if (def.dom === 'dc' && sn.dcExempt) return;
+                        if (def.dom === 'lvl' && sn.wasMaxLvlAtStart) return;
                         if (def.test(wa, p.uid)) {
                             if (curCount === 0) curStart = wa.weekStart;
                             curCount++;
@@ -3032,6 +3054,24 @@
                     }
                 });
             });
+
+            const mean = arr => arr.length ? arr.reduce((x, y) => x + y, 0) / arr.length : null;
+            Object.values(players).forEach(p => {
+                const val = (s, d) => !s || !s.hasPrev ? null : d === 'dc' ? (s.dcExempt ? 'EX' : s.deltaDc) : d === 'lvl' ? (s.wasMaxLvlAtStart ? 'NA' : s.deltaLvl) : s.deltaCv;
+                const nums = x => x.filter(v => typeof v === 'number');
+                const out = { all: {}, six: {}, weeks: last6.map(w => { const s = p.byTs[w.ts]; return { ts: w.ts, weekStart: w.weekStart, dc: val(s, 'dc'), cv: val(s, 'cv'), lvl: val(s, 'lvl') }; }) };
+                ['dc', 'cv', 'lvl'].forEach(d => {
+                    out.all[d] = (d === 'lvl' && p.lvlNA) ? 'NA' : mean(nums(p.history.map(s => val(s, d))));
+                    const six = mean(nums(out.weeks.map(w => w[d])));
+                    out.six[d] = (d === 'lvl' && p.lvlNA) ? 'NA' : (d === 'dc' && p.dcExemptNow) ? 'EX' : (six === null && d === 'lvl' && p.latest.lvl >= 999) ? 'NA' : six;
+                });
+                p.avg = out;
+            });
+            const firstCorpTs = weeks[0] ? weeks[0].ts : 0;
+            const refTs = latestWeek ? latestWeek.ts : Date.now();
+            const recruits = Object.values(players)
+                .filter(p => p.isActive && p.birthdayDate.getTime() >= refTs - 31 * 86400000 && (p.birthdaySource === 'DOB Override' || p.history[0].ts > firstCorpTs))
+                .sort((x, y) => y.birthdayDate - x.birthdayDate);
 
             const indiv = { weekly: {}, monthly: {}, yearly: {} };
             const corp = { weekly: {}, monthly: {}, yearly: {} };
@@ -3121,6 +3161,7 @@
                 timeZoneBreakdown,
                 monthBirthdays,
                 tcByPlayer,
+                last6, recruits,
                 cdl
             };
             return bundle._analytics;
@@ -3237,6 +3278,38 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function fmtAvg(v, d) {
+            if (v === null || v === undefined) return '—';
+            if (v === 'NA') return 'N/A';
+            if (v === 'EX') return 'Exempt';
+            if (d === 'lvl') return Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1);
+            return fmtNum(v, d);
+        }
+        function dcTrend(p) {
+            const s = p.avg.six.dc, l = p.avg.all.dc;
+            if (typeof s !== 'number' || typeof l !== 'number' || l <= 0) return '';
+            const r = s / l;
+            if (r >= 1.2) return '<span class="text-emerald-400 font-bold" title="Above their usual pace">▲</span>';
+            if (r <= 0.8) return '<span class="text-red-400 font-bold" title="Below their usual pace">▼</span>';
+            return '';
+        }
+        function riskDot(v) {
+            if (typeof v !== 'number') return '';
+            if (v < 100) return '<span class="inline-block w-2 h-2 rounded-full bg-red-500 ml-1.5 align-middle" title="Avg DC under 100 — at risk of removal for inactivity"></span>';
+            if (v < 300) return '<span class="inline-block w-2 h-2 rounded-full bg-amber-400 ml-1.5 align-middle" title="Avg DC 100–300 — danger zone"></span>';
+            return '';
+        }
+        function dcBadgeHtml(p) {
+            const six = p.avg.six.dc, all = p.avg.all.dc;
+            const ref = p.dcExemptNow ? null : six;
+            const border = typeof ref === 'number' && ref < 100 ? 'border-red-500/70' : (typeof ref === 'number' && ref < 300 ? 'border-amber-400/70' : 'border-slate-700');
+            const sixTxt = p.dcExemptNow ? '<span class="text-slate-400">Exempt</span>' : `<b class="text-amber-300">${fmtAvg(six, 'dc')}</b>${dcTrend(p)}`;
+            return `<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-950 border ${border} text-[11px] font-mono whitespace-nowrap" title="Average weekly DC donated">
+                <span class="text-slate-500 uppercase font-bold">DC Avg</span>
+                <span class="text-slate-300">6W ${sixTxt}</span><span class="text-slate-700">|</span>
+                <span class="text-slate-300">All <b class="text-white">${fmtAvg(all, 'dc')}</b></span>${p.dcExemptNow ? '' : riskDot(six)}</span>`;
+        }
+
         function renderSvgLineChart(points, colorHex = '#F59E0B', domain = 'dc') {
             if (!points || points.length < 2) {
                 return `<div class="h-44 flex items-center justify-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">Not enough weekly checkpoints yet to plot a trend line.</div>`;
@@ -3288,17 +3361,19 @@
             if (!p) return;
 
             const modal = document.getElementById('player-profile-modal');
-            document.getElementById('pp-corp-badge').textContent = `${analytics.corpName} • ${p.isActive ? 'Active Member' : 'Former Member'}`;
+            document.getElementById('pp-corp-badge').textContent = p.isActive ? analytics.corpName : `${analytics.corpName} • Former Member`;
+            document.getElementById('pp-dc-badge').innerHTML = dcBadgeHtml(p);
             document.getElementById('pp-player-name').textContent = p.nickname;
             document.getElementById('pp-player-uid').textContent = `UID: ${p.uid}`;
 
             let profilePeriod = 'weekly';
             let chartDomain = 'dc';
+            let chartRange = 'all';
 
             const renderModalContent = () => {
                 const body = document.getElementById('pp-modal-body');
                 const bdayStr = p.birthdayDate
-                    ? `${p.birthdayDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}${p.birthdaySource === 'DOB Override' ? ' (DOB Override)' : ''}`
+                    ? `${p.birthdayDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} (${Math.max(0, (Date.now() - p.birthdayDate.getTime()) / (365.25 * 86400000)).toFixed(1)} yrs)`
                     : '—';
 
                 const latest = p.latest;
@@ -3308,14 +3383,25 @@
                 else if (profilePeriod === 'yearly') periodSnaps = p.history.filter(h => h.yearKey === latest.yearKey && h.hasPrev);
                 else periodSnaps = p.history.filter(h => h.hasPrev);
 
-                const gainDc = periodSnaps.reduce((a, s) => a + s.deltaDc, 0);
+                const gainDc = periodSnaps.filter(s => !s.dcExempt).reduce((a, s) => a + s.deltaDc, 0);
                 const gainCv = periodSnaps.reduce((a, s) => a + s.deltaCv, 0);
                 const gainLvl = periodSnaps.filter(s => !s.wasMaxLvlAtStart).reduce((a, s) => a + s.deltaLvl, 0);
 
-                const chartPoints = p.history.filter(h => h.hasPrev).map(h => ({
-                    label: h.weekStart,
-                    val: chartDomain === 'dc' ? h.deltaDc : (chartDomain === 'cv' ? h.deltaCv : (h.wasMaxLvlAtStart ? 0 : h.deltaLvl))
+                let chartPoints = p.history.filter(h => h.hasPrev && !(chartDomain === 'dc' && h.dcExempt) && !(chartDomain === 'lvl' && h.wasMaxLvlAtStart)).map(h => ({
+                    label: h.weekStart, ts: h.ts,
+                    val: chartDomain === 'dc' ? h.deltaDc : (chartDomain === 'cv' ? h.deltaCv : h.deltaLvl)
                 }));
+                if (chartRange !== 'all') {
+                    const cut = new Date(latest.date);
+                    cut.setMonth(cut.getMonth() - ({ '1M': 1, '3M': 3, '6M': 6, '12M': 12 }[chartRange]));
+                    chartPoints = chartPoints.filter(x => x.ts > cut.getTime());
+                }
+                const av = p.avg;
+                const avgRows = [['dc', 'DC', 'text-amber-300'], ['cv', 'CV', 'text-emerald-400'], ['lvl', 'Lvl', 'text-sky-400']].map(([d, l, c]) => `
+                    <tr><td class="py-1.5 font-bold ${c}">${l}</td>
+                        <td class="py-1.5 text-right font-mono font-bold text-white">${fmtAvg(av.six[d], d)}</td>
+                        ${av.weeks.map(w => `<td class="py-1.5 text-right font-mono text-slate-300">${fmtAvg(w[d], d)}</td>`).join('')}
+                        <td class="py-1.5 text-right font-mono text-slate-200">${fmtAvg(av.all[d], d)}</td></tr>`).join('');
                 const chartColors = { dc: '#F59E0B', cv: '#10B981', lvl: '#38BDF8' };
 
                 const tcEntries = analytics.tcByPlayer[p.uid] || analytics.tcByPlayer[p.nickname] || [];
@@ -3345,6 +3431,15 @@
                     </div>
 
                     <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                        <h4 class="font-display text-base font-bold text-white mb-2.5">Weekly Averages</h4>
+                        <div class="overflow-x-auto"><table class="w-full text-xs min-w-[460px]">
+                            <thead><tr class="text-slate-400 border-b border-slate-800"><th class="py-1.5 text-left"></th><th class="py-1.5 text-right">6-Wk Avg</th>${av.weeks.map(w => `<th class="py-1.5 text-right font-mono font-normal">${escapeHtml(w.weekStart.replace(/\/\d{4}$/, ''))}</th>`).join('')}<th class="py-1.5 text-right">All-Time</th></tr></thead>
+                            <tbody class="divide-y divide-slate-800/70">${avgRows}</tbody>
+                        </table></div>
+                        <p class="text-[10px] text-slate-500 mt-2">Weeks without a gain (not logged / first week back) aren't counted as zero. “Exempt” = DC override, “N/A” = Lvl 999.</p>
+                    </div>
+
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <h4 class="font-display text-base font-bold text-white">Activity Gains</h4>
                             <div class="flex gap-1.5">
@@ -3364,7 +3459,7 @@
                             </div>
                             <div class="bg-slate-900 rounded-lg p-3 border border-slate-800">
                                 <div class="text-[11px] text-slate-400 uppercase font-bold">Lvl Gained</div>
-                                <div class="font-mono text-xl font-bold text-sky-400 mt-0.5">+${gainLvl.toLocaleString()}</div>
+                                <div class="font-mono text-xl font-bold text-sky-400 mt-0.5">${p.lvlNA ? 'N/A' : '+' + gainLvl.toLocaleString()}</div>
                             </div>
                         </div>
                     </div>
@@ -3378,7 +3473,11 @@
                                 `).join('')}
                             </div>
                         </div>
-                        ${renderSvgLineChart(chartPoints, chartColors[chartDomain], chartDomain)}
+                        <div class="flex gap-1 mb-2 items-center">
+                            <button type="button" data-pp-range="all" class="pp-range-btn px-2 py-0.5 rounded-md text-[11px] font-bold ${chartRange === 'all' ? 'bg-slate-600 text-white' : 'bg-slate-800/60 text-slate-500'}">All-time</button>
+                            ${['1M', '3M', '6M', '12M'].map(r => `<button type="button" data-pp-range="${r}" class="pp-range-btn px-2 py-0.5 rounded-md text-[11px] font-bold ${chartRange === r ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${r}</button>`).join('')}
+                        </div>
+                        ${(chartDomain === 'lvl' && p.lvlNA) ? '<div class="h-44 flex items-center justify-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">Level gains are N/A — maxed at Lvl 999.</div>' : renderSvgLineChart(chartPoints, chartColors[chartDomain], chartDomain)}
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3389,7 +3488,7 @@
                                 <tbody class="divide-y divide-slate-800/70">
                                     <tr><td class="py-2 font-bold text-amber-300">DC Gains</td><td class="py-2 text-right font-mono">+${p.pbWeekly.dc.val.toLocaleString()} <span class="text-slate-500 block text-[10px]">${escapeHtml(p.pbWeekly.dc.date)}</span></td><td class="py-2 text-right font-mono">+${p.pbMonthly.dc.val.toLocaleString()} <span class="text-slate-500 block text-[10px]">${escapeHtml(p.pbMonthly.dc.date)}</span></td></tr>
                                     <tr><td class="py-2 font-bold text-emerald-400">CV Gains</td><td class="py-2 text-right font-mono">+${fmtNum(p.pbWeekly.cv.val, 'cv')} <span class="text-slate-500 block text-[10px]">${escapeHtml(p.pbWeekly.cv.date)}</span></td><td class="py-2 text-right font-mono">+${fmtNum(p.pbMonthly.cv.val, 'cv')} <span class="text-slate-500 block text-[10px]">${escapeHtml(p.pbMonthly.cv.date)}</span></td></tr>
-                                    <tr><td class="py-2 font-bold text-sky-400">Lvl Gains</td><td class="py-2 text-right font-mono">+${p.pbWeekly.lvl.val.toLocaleString()} <span class="text-slate-500 block text-[10px]">${escapeHtml(p.pbWeekly.lvl.date)}</span></td><td class="py-2 text-right font-mono">+${p.pbMonthly.lvl.val.toLocaleString()} <span class="text-slate-500 block text-[10px]">${escapeHtml(p.pbMonthly.lvl.date)}</span></td></tr>
+                                    <tr><td class="py-2 font-bold text-sky-400">Lvl Gains</td><td class="py-2 text-right font-mono">${p.lvlNA ? 'N/A' : '+' + p.pbWeekly.lvl.val.toLocaleString()} <span class="text-slate-500 block text-[10px]">${escapeHtml(p.pbWeekly.lvl.date)}</span></td><td class="py-2 text-right font-mono">+${p.pbMonthly.lvl.val.toLocaleString()} <span class="text-slate-500 block text-[10px]">${escapeHtml(p.pbMonthly.lvl.date)}</span></td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -3402,7 +3501,7 @@
                                         const st = p.streaks[def.key];
                                         return `<tr>
                                             <td class="py-1.5 text-slate-200 font-medium">${escapeHtml(def.label)}</td>
-                                            <td class="py-1.5 text-right font-mono text-amber-300">${st.active}w</td>
+                                            <td class="py-1.5 text-right font-mono text-amber-300">${(def.dom === 'dc' && p.dcExemptNow) ? '⏸' : (def.dom === 'lvl' && p.lvlNA) ? 'N/A' : st.active + 'w'}</td>
                                             <td class="py-1.5 text-right font-mono text-slate-300">${st.best}w</td>
                                         </tr>`;
                                     }).join('')}
@@ -3435,6 +3534,9 @@
 
                 body.querySelectorAll('.pp-period-btn').forEach(btn => {
                     btn.addEventListener('click', () => { profilePeriod = btn.dataset.ppPeriod; renderModalContent(); });
+                });
+                body.querySelectorAll('.pp-range-btn').forEach(btn => {
+                    btn.addEventListener('click', () => { const r = btn.dataset.ppRange; chartRange = (r === 'all' || r === chartRange) ? 'all' : r; renderModalContent(); });
                 });
                 body.querySelectorAll('.pp-chart-btn').forEach(btn => {
                     btn.addEventListener('click', () => { chartDomain = btn.dataset.ppChart; renderModalContent(); });
@@ -3528,23 +3630,50 @@
                 const dom = corpStatsStore.gainsDomain;
                 const latest = a.latestWeek;
 
-                const rows = Object.values(a.players).filter(p => p.isActive).map(p => {
-                    let snaps = [];
-                    if (per === 'weekly') snaps = latest ? p.history.filter(h => h.ts === latest.ts && h.hasPrev) : [];
-                    else if (per === 'monthly') snaps = latest ? p.history.filter(h => h.monthKey === latest.monthKey && h.hasPrev) : [];
-                    else if (per === 'yearly') snaps = latest ? p.history.filter(h => h.yearKey === latest.yearKey && h.hasPrev) : [];
-                    else snaps = p.history.filter(h => h.hasPrev);
+                const act = Object.values(a.players).filter(p => p.isActive);
+                const wk = [...a.weeks].reverse(), mo = a.monthlySeries.map(m => m.monthKey).reverse(), yr = a.yearlySeries.map(y => y.yearKey).reverse();
+                const selTs = wk.some(w => w.ts === corpStatsStore.gainsWeek) ? corpStatsStore.gainsWeek : (wk[0] ? wk[0].ts : 0);
+                const selM = mo.includes(corpStatsStore.gainsMonth) ? corpStatsStore.gainsMonth : mo[0];
+                const selY = yr.includes(corpStatsStore.gainsYear) ? corpStatsStore.gainsYear : yr[0];
+                const selCls = 'bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5';
+                const mkSel = (kind, opts, cur) => `<select data-gains-select="${kind}" class="${selCls}">${opts.map(o => `<option value="${o.v}" ${String(o.v) === String(cur) ? 'selected' : ''}>${escapeHtml(o.l)}</option>`).join('')}</select>`;
+                let selectorHtml = '', bodyHtml = '', categoryTotal = 0;
+                const pRow = (i, link, cells) => `<tr class="hover:bg-slate-800/40"><td class="py-2.5 px-3 font-mono ${i < 3 ? 'text-yellow-400 font-bold' : 'text-slate-400'}">${i === null ? '—' : '#' + (i + 1)}</td><td class="py-2.5 px-3">${link}</td>${cells}</tr>`;
 
-                    const eligibleForLvl = snaps.some(s => !s.wasMaxLvlAtStart && s.prevLvl < 999);
-                    const val = dom === 'lvl'
-                        ? snaps.filter(s => !s.wasMaxLvlAtStart).reduce((acc, s) => acc + s.deltaLvl, 0)
-                        : snaps.reduce((acc, s) => acc + (dom === 'cv' ? s.deltaCv : s.deltaDc), 0);
-
-                    return { uid: p.uid, nickname: p.nickname, val, eligibleForLvl, hasData: snaps.length > 0 };
-                }).filter(r => r.hasData && (dom !== 'lvl' || r.eligibleForLvl))
-                  .sort((x, y) => y.val - x.val);
-
-                const categoryTotal = rows.reduce((s, r) => s + r.val, 0);
+                if (per === 'avg') {
+                    const mode = corpStatsStore.avgMode === 'all' ? 'all' : 'six';
+                    selectorHtml = `<div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 w-fit mb-3">${[['six', 'Last 6 Weeks'], ['all', 'All-Time']].map(([id, l]) => `<button type="button" data-avg-mode="${id}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${mode === id ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${l}</button>`).join('')}</div>`;
+                    const get = p => mode === 'six' ? p.avg.six[dom] : p.avg.all[dom];
+                    const list = act.filter(p => !(mode === 'six' && dom === 'dc' && p.dcExemptNow));
+                    const ranked = list.filter(p => typeof get(p) === 'number').sort((x, y) => get(y) - get(x));
+                    const unranked = list.filter(p => typeof get(p) !== 'number');
+                    const wkHead = mode === 'six' ? a.last6.map(w => `<th class="py-2.5 px-2 text-right font-mono">${escapeHtml(w.weekStart.replace(/\/\d{4}$/, ''))}</th>`).join('') : '';
+                    const mkRow = (p, i) => {
+                        const v = get(p);
+                        const ind = dom === 'dc' ? (p.dcExemptNow ? '<span class="ml-1.5 text-[10px] text-slate-500">(retired)</span>' : riskDot(v)) : '';
+                        const wcells = mode === 'six' ? p.avg.weeks.map(w => `<td class="py-2.5 px-2 text-right font-mono text-slate-300">${fmtAvg(w[dom], dom)}</td>`).join('') : '';
+                        return pRow(i, playerLink(p.uid, p.nickname) + ind, `<td class="py-2.5 px-3 text-right font-mono font-bold text-amber-300">${fmtAvg(v, dom)}</td>${wcells}`);
+                    };
+                    const legend = dom === 'dc' ? `<p class="text-[11px] text-slate-400 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1"></span>Under 100 avg DC: at risk of removal &nbsp;<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></span>100–300: danger zone &nbsp;300+: in the clear. DC-exempt players are hidden from the 6-week list.</p>` : '';
+                    bodyHtml = `${legend}<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]"><th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">${mode === 'six' ? '6-Wk' : 'All-Time'} Avg ${dom.toUpperCase()}</th>${wkHead}</tr></thead><tbody class="divide-y divide-slate-800/70">${ranked.map((p, i) => mkRow(p, i)).join('')}${unranked.map(p => mkRow(p, null)).join('')}</tbody></table></div>`;
+                } else {
+                    if (per === 'weekly') selectorHtml = `<div class="mb-3">${mkSel('week', wk.map(w => ({ v: w.ts, l: 'Week of ' + w.weekStart })), selTs)}</div>`;
+                    else if (per === 'monthly') selectorHtml = `<div class="mb-3">${mkSel('month', mo.map(m => ({ v: m, l: m })), selM)}</div>`;
+                    else if (per === 'yearly') selectorHtml = `<div class="mb-3">${mkSel('year', yr.map(y => ({ v: y, l: y })), selY)}</div>`;
+                    const rows = act.map(p => {
+                        let snaps = p.history.filter(h => h.hasPrev);
+                        if (per === 'weekly') snaps = snaps.filter(h => h.ts === selTs);
+                        else if (per === 'monthly') snaps = snaps.filter(h => h.monthKey === selM);
+                        else if (per === 'yearly') snaps = snaps.filter(h => h.yearKey === selY);
+                        if (dom === 'dc') snaps = snaps.filter(s => !s.dcExempt);
+                        if (dom === 'lvl') snaps = snaps.filter(s => !s.wasMaxLvlAtStart);
+                        const val = snaps.reduce((acc, s) => acc + (dom === 'cv' ? s.deltaCv : dom === 'dc' ? s.deltaDc : s.deltaLvl), 0);
+                        return { uid: p.uid, nickname: p.nickname, val, hasData: snaps.length > 0 };
+                    }).filter(r => r.hasData).sort((x, y) => y.val - x.val);
+                    categoryTotal = rows.reduce((s, r) => s + r.val, 0);
+                    bodyHtml = `<div class="mb-3 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs"><span class="text-slate-400 uppercase font-bold">Total Corp ${dom.toUpperCase()} Gained (${per})</span><span class="font-mono text-sm font-bold text-amber-300">+${fmtNum(categoryTotal, dom)}</span></div>
+                    <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]"><th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">${dom.toUpperCase()} Gains</th></tr></thead><tbody class="divide-y divide-slate-800/70">${rows.map((r, i) => pRow(i, playerLink(r.uid, r.nickname), `<td class="py-2.5 px-3 text-right font-mono font-bold text-amber-300">+${fmtNum(r.val, dom)}</td>`)).join('')}</tbody></table></div>`;
+                }
 
                 const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
                 const recentHighScores = [];
@@ -3562,11 +3691,11 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <div>
                                 <h3 class="font-display text-xl font-bold text-white">${escapeHtml(a.corpName)} — Main Park Gains</h3>
-                                <p class="text-xs text-slate-400">Pure period gains sorted highest to lowest. Level 999 players are excluded from Lvl rankings.</p>
+                                <p class="text-xs text-slate-400">Pure period gains sorted highest to lowest. Level 999 players and DC-exempt players are excluded from the Lvl and DC rankings respectively.</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
-                                    ${['weekly', 'monthly', 'yearly', 'all-time'].map(t => `
+                                    ${['weekly', 'monthly', 'yearly', 'all-time', 'avg'].map(t => `
                                         <button type="button" data-gains-period="${t}" class="px-2.5 py-1 rounded-lg text-xs font-bold capitalize ${per === t ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${t}</button>
                                     `).join('')}
                                 </div>
@@ -3578,26 +3707,7 @@
                             </div>
                         </div>
 
-                        <div class="mb-3 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
-                            <span class="text-slate-400 uppercase font-bold">Total Corp ${dom.toUpperCase()} Gained (${per})</span>
-                            <span class="font-mono text-sm font-bold text-amber-300">+${fmtNum(categoryTotal, dom)}</span>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                                <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                                    <th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">${dom.toUpperCase()} Gains</th>
-                                </tr></thead>
-                                <tbody class="divide-y divide-slate-800/70">
-                                    ${rows.map((r, i) => `
-                                        <tr class="hover:bg-slate-800/40">
-                                            <td class="py-2.5 px-3 font-mono ${i < 3 ? 'text-yellow-400 font-bold' : 'text-slate-400'}">#${i + 1}</td>
-                                            <td class="py-2.5 px-3">${playerLink(r.uid, r.nickname)}</td>
-                                            <td class="py-2.5 px-3 text-right font-mono font-bold text-amber-300">+${fmtNum(r.val, dom)}</td>
-                                        </tr>`).join('')}
-                                </tbody>
-                            </table>
-                        </div>
+                        ${selectorHtml}${bodyHtml}
                     </div>
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
@@ -3616,6 +3726,15 @@
                                         <span class="font-display text-lg font-bold text-white">${tz.count}</span>
                                     </div>`).join('')}
                             </div>` : '<p class="text-xs text-slate-500">No member time zone data available.</p>'}
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                            <h4 class="font-display text-base font-bold text-white mb-3"><i class="fa-solid fa-user-plus text-emerald-400 mr-2"></i>New Recruits <span class="text-[11px] text-slate-500 font-normal">(last month of logged data)</span></h4>
+                            ${a.recruits.length ? `<ul class="space-y-2 text-xs">${a.recruits.map(r => `
+                                <li class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                                    <span>${playerLink(r.uid, r.nickname)} <span class="text-slate-400 ml-1">Lvl ${r.latest.lvl}</span></span>
+                                    <span class="font-mono text-emerald-300">${escapeHtml(r.birthdayDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</span>
+                                </li>`).join('')}</ul>` : '<p class="text-xs text-slate-500">No new recruits in the last month.</p>'}
                         </div>
 
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
@@ -3652,9 +3771,13 @@
 
             else if (corpStatsStore.activeTab === 'totals') {
                 const dom = corpStatsStore.totalsDomain;
-                const rows = Object.values(a.players).filter(p => p.isActive)
-                    .map(p => ({ uid: p.uid, nickname: p.nickname, val: p.latest[dom], lvl: p.latest.lvl }))
-                    .sort((x, y) => y.val - x.val);
+                const act = Object.values(a.players).filter(p => p.isActive);
+                const rk = d => { const m = {}; [...act].sort((x, y) => y.latest[d] - x.latest[d]).forEach((p, i) => { m[p.uid] = i + 1; }); return m; };
+                const rDc = rk('dc'), rCv = rk('cv'), rLvl = rk('lvl');
+                const rows = act.map(p => dom === 'rank'
+                    ? { uid: p.uid, nickname: p.nickname, val: (rDc[p.uid] + rCv[p.uid] + rLvl[p.uid]) / 3, r: [rDc[p.uid], rCv[p.uid], rLvl[p.uid]] }
+                    : { uid: p.uid, nickname: p.nickname, val: p.latest[dom], lvl: p.latest.lvl })
+                    .sort((x, y) => dom === 'rank' ? (x.val - y.val || x.r[0] - y.r[0]) : y.val - x.val);
                 const totalSum = rows.reduce((s, r) => s + r.val, 0);
 
                 area.innerHTML = `
@@ -3665,25 +3788,26 @@
                                 <p class="text-xs text-slate-400">Ranked by actual in-game totals from the latest logged week.</p>
                             </div>
                             <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
-                                ${[{id:'dc',label:'Total DC'},{id:'cv',label:'Total CV'},{id:'lvl',label:'Player Level'}].map(d => `
+                                ${[{id:'rank',label:'Rank Avg'},{id:'dc',label:'Total DC'},{id:'cv',label:'Total CV'},{id:'lvl',label:'Player Level'}].map(d => `
                                     <button type="button" data-totals-domain="${d.id}" class="px-3 py-1 rounded-lg text-xs font-bold ${dom === d.id ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${d.label}</button>
                                 `).join('')}
                             </div>
                         </div>
-                        <div class="mb-3 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                        ${dom === 'rank' ? '<p class="text-[11px] text-slate-400 mb-3">Average of each player\'s rank in Total DC, Total CV and Player Level (lower is better). Includes new members.</p>' : ''}
+                        <div class="${dom === 'rank' ? 'hidden' : ''} mb-3 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
                             <span class="text-slate-400 uppercase font-bold">Combined Corp ${dom.toUpperCase()}</span>
                             <span class="font-mono text-sm font-bold text-emerald-400">${fmtNum(totalSum, dom)}</span>
                         </div>
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                                <th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">Current ${dom.toUpperCase()}</th>
+                                <th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">${dom === 'rank' ? 'Rank Avg' : 'Current ' + dom.toUpperCase()}</th>${dom === 'rank' ? '<th class="py-2.5 px-2 text-right">DC</th><th class="py-2.5 px-2 text-right">CV</th><th class="py-2.5 px-2 text-right">Lvl</th>' : ''}
                             </tr></thead>
                             <tbody class="divide-y divide-slate-800/70">
                                 ${rows.map((r, i) => `
                                     <tr class="hover:bg-slate-800/40">
                                         <td class="py-2.5 px-3 font-mono ${i < 3 ? 'text-yellow-400 font-bold' : 'text-slate-400'}">#${i + 1}</td>
                                         <td class="py-2.5 px-3">${playerLink(r.uid, r.nickname)}</td>
-                                        <td class="py-2.5 px-3 text-right font-mono font-bold text-white">${fmtNum(r.val, dom)}</td>
+                                        <td class="py-2.5 px-3 text-right font-mono font-bold text-white">${dom === 'rank' ? r.val.toFixed(1) : fmtNum(r.val, dom)}</td>${dom === 'rank' ? r.r.map(x => `<td class="py-2.5 px-2 text-right font-mono text-slate-400">#${x}</td>`).join('') : ''}
                                     </tr>`).join('')}
                             </tbody>
                         </table>
@@ -3744,7 +3868,7 @@
                                     <div class="mt-1">${latestMa?.speedRunner ? `${playerLink(latestMa.speedRunner.uid, latestMa.speedRunner.nickname)} <span class="font-mono text-sky-400 block">+${latestMa.speedRunner.lvlGain.toLocaleString()} Lvl</span>` : '—'}</div>
                                 </div>
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                                    <div class="text-pink-400 font-bold uppercase">🚀 Rookie of the Month</div>
+                                    <div class="text-pink-400 font-bold uppercase">🦆 Rookie of the Month</div>
                                     <div class="mt-1">${latestMa?.rookieMonth ? `${playerLink(latestMa.rookieMonth.uid, latestMa.rookieMonth.nickname)} <span class="font-mono text-pink-300 block">+${latestMa.rookieMonth.dcGain.toLocaleString()} DC (≤ Lvl ${latestMa.monthRookieCap})</span>` : '—'}</div>
                                 </div>
                             </div>
@@ -3912,6 +4036,18 @@
             });
             area.querySelectorAll('[data-gains-period]').forEach(btn => {
                 btn.addEventListener('click', () => { corpStatsStore.gainsPeriod = btn.dataset.gainsPeriod; renderCorpStatsView(); });
+            });
+            area.querySelectorAll('[data-gains-select]').forEach(el => {
+                el.addEventListener('change', () => {
+                    const k = el.dataset.gainsSelect;
+                    if (k === 'week') corpStatsStore.gainsWeek = Number(el.value);
+                    else if (k === 'month') corpStatsStore.gainsMonth = el.value;
+                    else corpStatsStore.gainsYear = el.value;
+                    renderCorpStatsView();
+                });
+            });
+            area.querySelectorAll('[data-avg-mode]').forEach(btn => {
+                btn.addEventListener('click', () => { corpStatsStore.avgMode = btn.dataset.avgMode; renderCorpStatsView(); });
             });
             area.querySelectorAll('[data-gains-domain]').forEach(btn => {
                 btn.addEventListener('click', () => { corpStatsStore.gainsDomain = btn.dataset.gainsDomain; renderCorpStatsView(); });
