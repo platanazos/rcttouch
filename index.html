@@ -104,23 +104,27 @@
                 <img src="https://github.com/platanazos/rcttouch/blob/main/images.jpeg?raw=true" alt="RCT Touch Logo" class="w-10 h-10 rounded-xl object-cover shadow-lg shadow-blue-500/20 border border-blue-500/30">
                 <div>
                     <span class="font-display text-xl font-bold tracking-wide text-blue-400">RCT TOUCH</span>
-                    <span class="text-xs block text-slate-400 uppercase tracking-widest font-semibold">CorpLink: Corp & Friend Search</span>
+                    <span class="text-xs hidden sm:block text-slate-400 uppercase tracking-widest font-semibold">CorpLink: Corp & Friend Search</span>
                 </div>
             </div>
 
             <!-- Navigation Switcher Navbar -->
-            <nav class="flex items-center space-x-1.5 sm:space-x-3">
-                <button id="nav-sec-applicants" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 bg-blue-600 text-white shadow-md">
-                    <i class="fa-solid fa-users-viewfinder text-yellow-300"></i>
-                    <span>Players</span>
+            <nav class="flex items-center space-x-1 sm:space-x-3">
+                <button id="nav-sec-home" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 bg-blue-600 text-white shadow-md">
+                    <i class="fa-solid fa-house text-yellow-300"></i>
+                    <span>Home</span>
                 </button>
-                <button id="nav-sec-corps" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 text-slate-300 hover:text-white hover:bg-slate-800/60">
-                    <i class="fa-solid fa-building text-red-500"></i>
-                    <span>Corporations</span>
+                <button id="nav-sec-recruit" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 text-slate-300 hover:text-white hover:bg-slate-800/60">
+                    <i class="fa-solid fa-users-viewfinder text-red-400"></i>
+                    <span class="sm:hidden">Recruit</span><span class="hidden sm:inline">Recruitment</span>
                 </button>
                 <button id="nav-sec-calculators" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 text-slate-300 hover:text-white hover:bg-slate-800/60">
                     <i class="fa-solid fa-calculator text-emerald-400"></i>
-                    <span>Calculators</span>
+                    <span class="sm:hidden">Calcs</span><span class="hidden sm:inline">Calculators</span>
+                </button>
+                <button id="nav-sec-corp-stats" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 text-slate-300 hover:text-white hover:bg-slate-800/60">
+                    <i class="fa-solid fa-chart-line text-amber-400"></i>
+                    <span class="sm:hidden">Stats</span><span class="hidden sm:inline">Corp Stats</span>
                 </button>
             </nav>
         </div>
@@ -129,27 +133,157 @@
     <!-- Main Container -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <!-- ================= SECTION 1: PLAYERS BOARD (DEFAULT) ================= -->
-        <div id="section-applicants" class="space-y-6">
-            <section class="relative rounded-2xl overflow-hidden mb-8 p-6 md:p-8 bg-slate-900 border border-slate-800 hero-pattern shadow-2xl">
+        <!-- ================= SECTION 0: HOME / DASHBOARD (DEFAULT) ================= -->
+        <div id="section-home" class="space-y-8">
+            <section class="relative rounded-2xl overflow-hidden p-6 md:p-8 bg-slate-900 border border-slate-800 hero-pattern shadow-2xl">
                 <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="relative z-10 max-w-3xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold uppercase tracking-wider mb-3">
-                        <i class="fa-solid fa-id-card text-yellow-400"></i> Looking for a Corp or Friends
+                        <i class="fa-solid fa-house text-yellow-400"></i> Welcome to RCT Touch Hub
                     </div>
-                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">
-                        Find a Player!
-                    </h1>
-                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-                        CEOs can browse active players looking for corporations, and players can connect for friend gifting. Post your profile below!
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">Your RCT Touch Hub</h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Find a corporation or players, see how corps are performing, and run park calculations, all in one place.
                     </p>
-                    <div class="flex flex-wrap gap-4">
+                </div>
+                <div class="relative z-10 mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <button type="button" id="home-btn-recruit" class="text-left p-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 transition-all">
+                        <i class="fa-solid fa-users-viewfinder text-yellow-300 text-lg"></i>
+                        <span class="block font-bold text-sm mt-1.5">Recruitment</span>
+                        <span class="block text-[11px] text-blue-100/80">Players &amp; corps looking</span>
+                    </button>
+                    <button type="button" id="home-btn-corp-stats" class="text-left p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition-all">
+                        <i class="fa-solid fa-chart-line text-amber-400 text-lg"></i>
+                        <span class="block font-bold text-sm mt-1.5">Corp Stats</span>
+                        <span class="block text-[11px] text-slate-400">Leaderboards &amp; rosters</span>
+                    </button>
+                    <button type="button" id="home-btn-calcs" class="text-left p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition-all">
+                        <i class="fa-solid fa-calculator text-emerald-400 text-lg"></i>
+                        <span class="block font-bold text-sm mt-1.5">Calculators</span>
+                        <span class="block text-[11px] text-slate-400">Mall, upgrades &amp; more</span>
+                    </button>
+                    <button type="button" id="home-post-profile-btn" class="text-left p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition-all">
+                        <i class="fa-solid fa-user-plus text-yellow-300 text-lg"></i>
+                        <span class="block font-bold text-sm mt-1.5">Post Your Profile</span>
+                        <span class="block text-[11px] text-slate-400">Looking for a corp or friends</span>
+                    </button>
+                    <button type="button" id="home-list-corp-btn" class="text-left p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition-all">
+                        <i class="fa-solid fa-building text-red-500 text-lg"></i>
+                        <span class="block font-bold text-sm mt-1.5">List Your Corp</span>
+                        <span class="block text-[11px] text-slate-400">Recruit new members</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Corp Stats snapshot widgets -->
+            <section>
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-amber-400"></i> Corp Stats Snapshot
+                    </h2>
+                    <button type="button" id="home-open-corp-stats-btn" class="text-xs font-bold text-amber-300 hover:text-amber-200 transition-colors">
+                        View all stats <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+                <div id="home-stats-widgets" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </section>
+
+            <!-- Recruitment feed + quick calculator -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <section class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-users-viewfinder text-yellow-300"></i> Latest Recruitment Posts
+                        </h2>
+                        <button type="button" id="home-open-recruit-btn" class="text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors">
+                            Browse all <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <p id="home-recruit-summary" class="text-xs text-slate-400 mb-4">Loading posts...</p>
+                    <div id="home-recruit-list" class="space-y-2.5"></div>
+                </section>
+
+                <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+                    <h2 class="font-display text-xl font-bold text-white flex items-center gap-2 mb-1">
+                        <i class="fa-solid fa-calculator text-emerald-400"></i> Quick Mall Cost
+                    </h2>
+                    <p class="text-xs text-slate-400 mb-4">Cost of buying cards starting at the base price.</p>
+                    <div class="space-y-3">
+                        <div>
+                            <label for="home-mall-type" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">Card Type</label>
+                            <select id="home-mall-type" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-blue-500">
+                                <option value="Common">Common</option>
+                                <option value="Rare">Rare</option>
+                                <option value="Epic">Epic</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="home-mall-qty" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">Cards Desired</label>
+                            <input inputmode="numeric" type="text" id="home-mall-qty" placeholder="e.g. 500" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm font-mono text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2.5 mt-4">
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Cost</div>
+                            <div id="home-mall-total" class="font-display text-xl font-bold text-emerald-400 mt-0.5 break-all">Enter # of cards</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                            <div id="home-mall-last-label" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Price of Last Card</div>
+                            <div id="home-mall-last" class="font-display text-lg font-bold text-yellow-400 mt-0.5 break-all">—</div>
+                        </div>
+                    </div>
+                    <button type="button" id="home-more-calcs-btn" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg shadow-emerald-500/20 transition-all">
+                        Check out more calculators <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </section>
+            </div>
+        </div>
+
+        <!-- ================= SECTION 1: RECRUITMENT (PLAYERS + CORPORATIONS COMBINED) ================= -->
+        <div id="section-recruit" class="hidden space-y-6">
+            <section class="relative rounded-2xl overflow-hidden p-6 md:p-8 bg-slate-900 border border-slate-800 hero-pattern shadow-2xl">
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-id-card text-yellow-400"></i> Looking for a Corp, Players or Friends
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">Recruitment</h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                        CEOs can browse active players, players can browse corporations that are recruiting, and everyone can connect for friend gifting. Post yours below!
+                    </p>
+                    <div class="flex flex-wrap gap-3">
                         <button id="open-applicant-modal-btn" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-lg shadow-red-500/20 transition-all transform hover:-translate-y-0.5">
                             <i class="fa-solid fa-user-plus mr-2 text-yellow-300"></i> Post Your Player Profile
+                        </button>
+                        <button id="recruit-list-corp-btn" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm transition-all transform hover:-translate-y-0.5">
+                            <i class="fa-solid fa-building mr-2 text-red-500"></i> List Your Corporation
                         </button>
                     </div>
                 </div>
             </section>
+
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="flex gap-2">
+                    <button type="button" data-recruit-view="all" class="recruit-view-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all">All</button>
+                    <button type="button" data-recruit-view="players" class="recruit-view-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition-all"><i class="fa-solid fa-users-viewfinder mr-1.5 text-yellow-300"></i>Players</button>
+                    <button type="button" data-recruit-view="corps" class="recruit-view-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition-all"><i class="fa-solid fa-building mr-1.5 text-red-500"></i>Corporations</button>
+                </div>
+                <div class="relative w-full md:w-96">
+                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                    <input type="text" id="recruit-search-input" placeholder="Search players or corps by name or ID..." class="w-full pl-10 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <!-- ===== Players block ===== -->
+        <div id="recruit-players-block" class="space-y-6">
+            <div class="flex items-center justify-between bg-slate-900 p-4 rounded-xl border border-slate-800">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-users-viewfinder text-yellow-300"></i> Players Looking for a Corp or Friends
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Active player profiles from the last 3 days.</p>
+                </div>
+            </div>
 
             <!-- Search Bar for Applicants -->
             <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col md:flex-row gap-4 items-center justify-between">
@@ -178,7 +312,7 @@
 
 
         <!-- ================= SECTION 2: CORPORATIONS DIRECTORY & ADS ================= -->
-        <div id="section-corps" class="hidden space-y-6">
+        <div id="recruit-corps-block" class="space-y-6">
             <div class="flex items-center justify-between bg-slate-900 p-4 rounded-xl border border-slate-800">
                 <div>
                     <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
@@ -306,6 +440,8 @@
             </div>
         </div>
 
+
+        </div><!-- /section-recruit -->
 
         <!-- ================= SECTION 3: RCT TOUCH CALCULATORS ================= -->
         <div id="section-calculators" class="hidden space-y-6">
@@ -1322,6 +1458,38 @@
 
         </div>
 
+
+        <!-- ================= SECTION 4: CORP STATS ================= -->
+        <div id="section-corp-stats" class="hidden space-y-6">
+            <section class="relative rounded-2xl overflow-hidden p-6 md:p-8 bg-slate-900 border border-slate-800 hero-pattern shadow-2xl">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
+                            <i class="fa-solid fa-trophy text-yellow-400"></i> Live Corporation Analytics
+                        </div>
+                        <h1 class="font-display text-3xl sm:text-4xl font-bold text-white mb-2">Corp Stats &amp; Leaderboards</h1>
+                        <p id="cs-live-banner" class="text-slate-300 text-xs sm:text-sm">Loading the latest corp stats...</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="cs-corp-selector" class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm font-bold text-white">
+                            <option value="ALL">All Participating Corps (Cross-Corp)</option>
+                        </select>
+                        <button type="button" id="cs-refresh-btn" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700">
+                            <i class="fa-solid fa-rotate mr-1.5"></i>Sync
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <div class="flex flex-wrap gap-2 bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <button type="button" data-cs-tab="cross" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">Cross-Corp Leaderboards</button>
+                <button type="button" data-cs-tab="main-park" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Main Park</button>
+                <button type="button" data-cs-tab="corp-park" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Corp Park</button>
+                <button type="button" data-cs-tab="roster" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Roster &amp; Time Zones</button>
+            </div>
+            <div id="cs-content-area" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 overflow-x-auto">
+                <p class="text-sm text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading corp stats...</p>
+            </div>
+        </div>
     </main>
 
     <!-- ================= MODAL: POST APPLICANT PROFILE ================= -->
@@ -2293,10 +2461,13 @@
             }
             renderListings();
             renderApplicants();
+            renderHomeRecruit();
         }
 
-        function switchSection(sectionName) {
-            ['applicants', 'corps', 'calculators'].forEach(s => {
+        let recruitView = 'all';
+
+        function switchSection(sectionName, subView) {
+            ['home', 'recruit', 'calculators', 'corp-stats'].forEach(s => {
                 const sec = document.getElementById(`section-${s}`);
                 const btn = document.getElementById(`nav-sec-${s}`);
                 if (sec) sec.classList.add('hidden');
@@ -2313,6 +2484,592 @@
                 targetBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
                 targetBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-800/60');
             }
+
+            if (sectionName === 'recruit') switchRecruitView(subView || recruitView);
+            if (sectionName === 'corp-stats') ensureCorpStatsLoaded();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchRecruitView(view) {
+            recruitView = ['all', 'players', 'corps'].includes(view) ? view : 'all';
+            document.getElementById('recruit-players-block')?.classList.toggle('hidden', recruitView === 'corps');
+            document.getElementById('recruit-corps-block')?.classList.toggle('hidden', recruitView === 'players');
+            document.querySelectorAll('.recruit-view-btn').forEach(btn => {
+                const active = btn.getAttribute('data-recruit-view') === recruitView;
+                btn.classList.toggle('bg-blue-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-slate-800', !active);
+                btn.classList.toggle('text-slate-300', !active);
+            });
+        }
+
+        // ================= CORP STATS (published Google Sheets CSV feeds) =================
+        // Reference workbook (published to web). For each tab, put its gid number (the number after
+        // "gid=" in the tab's address) OR the full "Publish to web > CSV" link.
+        const CORP_REF_CONFIG = {
+            base: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSZACblGr13iW8MCrRFS8-Ltf9BTIfo8nCl6f9ClSeHUXDgJPyoJGW-o8ocj8P5p4VJ6VnAhyvylQzv/pubhtml',
+            corps: '',        // "Corps" tab
+            events: '',       // "Events" tab
+            tcRotation: '',   // "TC Rotation" tab
+            timeZones: ''     // "Time Zones" tab
+        };
+
+        const corpStatsStore = {
+            status: 'idle',   // idle | loading | ready | unconfigured | error
+            corps: [], events: [], tcRotation: [],
+            timeZones: { byState: {}, byCountry: {} },
+            corpData: {}, activeTab: 'cross'
+        };
+        let corpStatsPromise = null;
+
+        // A value can be a full CSV link, or just a gid number combined with that sheet's published link.
+        function resolveCsvUrl(val, base) {
+            val = String(val || '').trim();
+            if (!val) return '';
+            if (/^https?:\/\//i.test(val)) return val;
+            if (/^\d+$/.test(val) && base) {
+                return String(base).replace(/\/pub(html)?(\?.*)?$/i, '') + '/pub?gid=' + val + '&single=true&output=csv';
+            }
+            return '';
+        }
+
+        function parseCsvMatrix(text) {
+            const rows = [];
+            let row = [], cell = '', inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i], next = text[i + 1];
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') { cell += '"'; i++; }
+                    else if (ch === '"') { inQuotes = false; }
+                    else { cell += ch; }
+                } else {
+                    if (ch === '"') { inQuotes = true; }
+                    else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+                    else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+                        if (ch === '\r') i++;
+                        row.push(cell.trim());
+                        if (row.some(c => c !== '')) rows.push(row);
+                        row = []; cell = '';
+                    } else { cell += ch; }
+                }
+            }
+            if (cell.length || row.length) {
+                row.push(cell.trim());
+                if (row.some(c => c !== '')) rows.push(row);
+            }
+            return rows;
+        }
+
+        function matrixToObjects(rows) {
+            if (rows.length < 2) return [];
+            const headers = rows[0];
+            return rows.slice(1).map(r => {
+                const obj = {};
+                headers.forEach((h, idx) => { if (h !== '' && !(h in obj)) obj[h] = r[idx] ?? ''; });
+                return obj;
+            });
+        }
+
+        async function fetchCsvMatrix(url) {
+            if (!url) return [];
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`Failed CSV fetch: ${res.status}`);
+            return parseCsvMatrix(await res.text());
+        }
+        async function fetchCsvObjects(url) { return matrixToObjects(await fetchCsvMatrix(url)); }
+
+        function getCurrentTeddiesGame(tcRows, targetDate = new Date()) {
+            if (!tcRows.length) return 'Unknown';
+            const baseMonday = new Date(tcRows[0]['Cycle start date']);
+            const orderedGames = tcRows.filter(r => r['Order'] && r['Mini Game'])
+                .sort((a, b) => Number(a['Order']) - Number(b['Order'])).map(r => r['Mini Game']);
+            const d = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+            const monday = new Date(d);
+            monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+            for (const r of tcRows) {
+                if (r['Override Week Start'] && r['Override Mini Game']) {
+                    if (new Date(r['Override Week Start']).toDateString() === monday.toDateString()) return r['Override Mini Game'];
+                }
+            }
+            if (!orderedGames.length || isNaN(baseMonday)) return 'Unknown';
+            const diffWeeks = Math.round((monday - baseMonday) / (7 * 24 * 60 * 60 * 1000));
+            return orderedGames[((diffWeeks % orderedGames.length) + orderedGames.length) % orderedGames.length];
+        }
+
+        function resolvePlayerTimeZone(member) {
+            if (member['Time Zone Override']) return member['Time Zone Override'];
+            const st = (member['State'] || '').toUpperCase();
+            const country = (member['Country'] || '').toLowerCase();
+            if ((!country || country === 'united states' || country === 'usa' || country === 'us') && corpStatsStore.timeZones.byState[st]) {
+                return corpStatsStore.timeZones.byState[st];
+            }
+            return corpStatsStore.timeZones.byCountry[country] || '';
+        }
+
+        function formatLocalTime(ianaZone) {
+            if (!ianaZone) return '—';
+            try {
+                return new Intl.DateTimeFormat('en-US', { timeZone: ianaZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date());
+            } catch { return ianaZone; }
+        }
+
+        // Latest logged week per corp; players not logged that week are left out of "this week" numbers.
+        function computeWeeklyDeltas(mdlRows) {
+            const byUid = {};
+            mdlRows.forEach(r => {
+                const uid = r['UID'];
+                if (!uid) return;
+                (byUid[uid] ||= []).push({
+                    weekStart: r['Week Start'], ts: new Date(r['Week Start']).getTime() || 0,
+                    nickname: r['Nickname'] || uid, lvl: Number(r['Lvl']) || 0,
+                    cv: Number(String(r['CV (M)']).replace(/,/g, '')) || 0,
+                    dc: Number(String(r['DC']).replace(/,/g, '')) || 0,
+                    tc: Number(String(r['TC']).replace(/,/g, '')) || 0
+                });
+            });
+            const entries = Object.entries(byUid).map(([uid, list]) => {
+                list.sort((a, b) => a.ts - b.ts);
+                const cur = list[list.length - 1], prev = list.length > 1 ? list[list.length - 2] : null;
+                return {
+                    uid, nickname: cur.nickname, weekStart: cur.weekStart, ts: cur.ts, lvl: cur.lvl, cv: cur.cv, dc: cur.dc, tc: cur.tc,
+                    deltaCv: prev ? cur.cv - prev.cv : 0, deltaDc: prev ? cur.dc - prev.dc : 0, deltaTc: prev ? cur.tc - prev.tc : 0
+                };
+            });
+            const maxTs = entries.reduce((m, e) => Math.max(m, e.ts), 0);
+            return entries.filter(e => e.ts === maxTs);
+        }
+
+        function ensureCorpStatsLoaded(force = false) {
+            if (!force && corpStatsPromise) return corpStatsPromise;
+            corpStatsPromise = syncAllCorpStats().catch(err => {
+                console.error('Corp stats sync failed:', err);
+                corpStatsStore.status = 'error';
+                renderHomeStats();
+                renderCorpStatsView();
+            });
+            return corpStatsPromise;
+        }
+
+        async function syncAllCorpStats() {
+            const urls = {
+                corps: resolveCsvUrl(CORP_REF_CONFIG.corps, CORP_REF_CONFIG.base),
+                events: resolveCsvUrl(CORP_REF_CONFIG.events, CORP_REF_CONFIG.base),
+                tcRotation: resolveCsvUrl(CORP_REF_CONFIG.tcRotation, CORP_REF_CONFIG.base),
+                timeZones: resolveCsvUrl(CORP_REF_CONFIG.timeZones, CORP_REF_CONFIG.base)
+            };
+            if (!urls.corps) {
+                corpStatsStore.status = 'unconfigured';
+                updateCorpStatsHeader(); renderHomeStats(); renderCorpStatsView();
+                return;
+            }
+            corpStatsStore.status = 'loading';
+            renderHomeStats();
+
+            const [corpsRaw, eventsRaw, tcRaw, tzMatrix] = await Promise.all([
+                fetchCsvObjects(urls.corps),
+                fetchCsvObjects(urls.events).catch(() => []),
+                fetchCsvObjects(urls.tcRotation).catch(() => []),
+                fetchCsvMatrix(urls.timeZones).catch(() => [])
+            ]);
+            corpStatsStore.events = eventsRaw;
+            corpStatsStore.tcRotation = tcRaw;
+            corpStatsStore.timeZones = { byState: {}, byCountry: {} };
+            // Time Zones tab is read by column position: A = state code, C = state zone, F = country, G = country zone
+            tzMatrix.slice(1).forEach(r => {
+                if (r[0] && r[2]) corpStatsStore.timeZones.byState[r[0].toUpperCase()] = r[2];
+                if (r[5] && r[6]) corpStatsStore.timeZones.byCountry[r[5].toLowerCase()] = r[6];
+            });
+            corpStatsStore.corps = corpsRaw.filter(c => String(c['Active?']).toLowerCase() === 'yes');
+            corpStatsStore.corpData = {};
+
+            await Promise.all(corpStatsStore.corps.map(async corp => {
+                const base = corp['Published URL'] || corp['Pub URL'] || corp['Published Base URL'] || '';
+                const get = (col) => resolveCsvUrl(corp[col], base);
+                const safe = (p) => p.catch(err => { console.warn('Corp feed failed for', corp['Corp Name'], err); return []; });
+                const [infoRows, mdl, cdl, roster] = await Promise.all([
+                    safe(fetchCsvObjects(get('Corp Info URL'))), safe(fetchCsvObjects(get('MDL URL'))),
+                    safe(fetchCsvObjects(get('CDL URL'))), safe(fetchCsvObjects(get('Web Roster URL')))
+                ]);
+                const info = {};
+                infoRows.forEach(r => { if (r['Field']) info[r['Field']] = r['Value']; });
+                corpStatsStore.corpData[corp['Corp ID']] = { meta: corp, info, mdl, cdl, roster };
+            }));
+
+            corpStatsStore.status = 'ready';
+            updateCorpStatsHeader();
+            populateCorpDropdown();
+            renderCorpStatsView();
+            renderHomeStats();
+        }
+
+        function getEventStatus(now = new Date()) {
+            const parsed = corpStatsStore.events.map(ev => {
+                const s = new Date(ev['Start Date']), e = new Date(ev['End Date']);
+                e.setHours(23, 59, 59, 999);
+                return { ev, s, e };
+            }).filter(x => !isNaN(x.s) && !isNaN(x.e));
+            const active = parsed.find(x => now >= x.s && now <= x.e);
+            const upcoming = parsed.filter(x => x.s > now).sort((a, b) => a.s - b.s)[0];
+            return { active: active?.ev || null, upcoming: upcoming?.ev || null };
+        }
+
+        function updateCorpStatsHeader() {
+            const banner = document.getElementById('cs-live-banner');
+            if (!banner) return;
+            if (corpStatsStore.status === 'unconfigured') {
+                banner.textContent = 'Corp stats are being connected. Check back soon!';
+                return;
+            }
+            const { active } = getEventStatus();
+            const tcGame = getCurrentTeddiesGame(corpStatsStore.tcRotation);
+            const eventText = active
+                ? `${escapeHtml(active['Emoji'] || '🎢')} <strong>${escapeHtml(active['Event Name'])}</strong> (${escapeHtml(active['Start Date'])} – ${escapeHtml(active['End Date'])})`
+                : 'No active Main Park event scheduled today';
+            banner.innerHTML = `${eventText} &nbsp;•&nbsp; 🧸 Teddies Challenge: <strong class="text-amber-300">${escapeHtml(tcGame)}</strong>`;
+        }
+
+        function populateCorpDropdown() {
+            const sel = document.getElementById('cs-corp-selector');
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = '<option value="ALL">All Participating Corps (Cross-Corp)</option>';
+            corpStatsStore.corps.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c['Corp ID'];
+                opt.textContent = c['Corp Name'];
+                sel.appendChild(opt);
+            });
+            if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+        }
+
+        function getCrossCorpRows() {
+            const rows = [];
+            Object.values(corpStatsStore.corpData).forEach(({ meta, info, mdl }) => {
+                if (String(info['Include in cross-corp leaderboards?']).toLowerCase() !== 'yes') return;
+                const latest = computeWeeklyDeltas(mdl);
+                rows.push({
+                    corpName: meta['Corp Name'], members: latest.length, players: latest,
+                    totalCv: latest.reduce((s, x) => s + x.cv, 0),
+                    weeklyDc: latest.reduce((s, x) => s + Math.max(0, x.deltaDc), 0),
+                    weeklyTc: latest.reduce((s, x) => s + Math.max(0, x.deltaTc), 0),
+                    totalDc: latest.reduce((s, x) => s + x.dc, 0)
+                });
+            });
+            return rows;
+        }
+
+        function renderCorpStatsView() {
+            const area = document.getElementById('cs-content-area');
+            if (!area) return;
+            const msg = (t) => { area.innerHTML = `<p class="text-sm text-slate-400">${t}</p>`; };
+
+            if (corpStatsStore.status === 'unconfigured') return msg('Corp stats are being connected. Check back soon!');
+            if (corpStatsStore.status === 'loading' || corpStatsStore.status === 'idle') return msg('<i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading corp stats...');
+            if (corpStatsStore.status === 'error') return msg('Could not load corp stats right now. Try <strong>Sync Sheets</strong> again in a moment.');
+
+            const selectedCorpId = document.getElementById('cs-corp-selector')?.value || 'ALL';
+
+            if (corpStatsStore.activeTab === 'cross') {
+                const rows = getCrossCorpRows().sort((a, b) => b.weeklyDc - a.weeklyDc);
+                area.innerHTML = rows.length ? `
+                    <h3 class="font-display text-lg font-bold text-white mb-3">Cross-Corp Leaderboard (Opted-In Corps)</h3>
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                            <th class="py-2.5 px-3">Corp</th><th class="py-2.5 px-3 text-right">Logged</th>
+                            <th class="py-2.5 px-3 text-right">Total CV (M)</th><th class="py-2.5 px-3 text-right">Weekly DC Δ</th>
+                            <th class="py-2.5 px-3 text-right">Weekly TC Δ</th><th class="py-2.5 px-3 text-right">Total DC</th>
+                        </tr></thead>
+                        <tbody class="divide-y divide-slate-800/70">
+                            ${rows.map(r => `<tr>
+                                <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(r.corpName)}</td>
+                                <td class="py-2.5 px-3 text-right font-mono">${r.members}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-emerald-400">${r.totalCv.toLocaleString()}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-amber-300">+${r.weeklyDc.toLocaleString()}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-cyan-300">+${r.weeklyTc.toLocaleString()}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-slate-300">${r.totalDc.toLocaleString()}</td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>` : '<p class="text-sm text-slate-400">No opted-in corporations have shared stats yet.</p>';
+                return;
+            }
+
+            if (selectedCorpId === 'ALL') return msg('Pick a corporation in the dropdown above to see its Main Park, Corp Park or roster details.');
+            const corpBundle = corpStatsStore.corpData[selectedCorpId];
+            if (!corpBundle) return msg('No data found for that corporation.');
+            const corpName = escapeHtml(corpBundle.meta['Corp Name']);
+
+            if (corpStatsStore.activeTab === 'main-park') {
+                const stats = computeWeeklyDeltas(corpBundle.mdl).sort((a, b) => b.cv - a.cv);
+                area.innerHTML = `
+                    <h3 class="font-display text-lg font-bold text-white mb-3">${corpName} — Main Park Weekly Stats</h3>
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                            <th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">Lvl</th>
+                            <th class="py-2.5 px-3 text-right">CV (M)</th><th class="py-2.5 px-3 text-right">CV Δ</th>
+                            <th class="py-2.5 px-3 text-right">DC (Δ)</th><th class="py-2.5 px-3 text-right">TC (Δ)</th>
+                        </tr></thead>
+                        <tbody class="divide-y divide-slate-800/70">
+                            ${stats.map(s => `<tr>
+                                <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(s.nickname)}</td>
+                                <td class="py-2.5 px-3 text-right font-mono">${s.lvl}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-emerald-400">${s.cv.toLocaleString()}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-slate-300">${s.deltaCv >= 0 ? '+' : ''}${s.deltaCv.toLocaleString()}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-amber-300">${s.dc.toLocaleString()} (${s.deltaDc >= 0 ? '+' : ''}${s.deltaDc})</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-cyan-300">${s.tc.toLocaleString()} (${s.deltaTc >= 0 ? '+' : ''}${s.deltaTc})</td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            } else if (corpStatsStore.activeTab === 'corp-park') {
+                const rows = [...corpBundle.cdl].reverse();
+                area.innerHTML = `
+                    <h3 class="font-display text-lg font-bold text-white mb-3">${corpName} — Corp Park Checkpoint Log</h3>
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                            <th class="py-2.5 px-3">Event Window</th><th class="py-2.5 px-3">Checkpoint</th>
+                            <th class="py-2.5 px-3">Player (NID)</th><th class="py-2.5 px-3 text-right">Stars</th>
+                        </tr></thead>
+                        <tbody class="divide-y divide-slate-800/70">
+                            ${rows.map(r => `<tr>
+                                <td class="py-2.5 px-3 font-mono text-slate-300">${escapeHtml(r['Event Start'])} – ${escapeHtml(r['Event End'])}</td>
+                                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-xs">${escapeHtml(r['Checkpoint'])}</span></td>
+                                <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(r['NID'] || r['UID'])}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-yellow-400 font-bold">${Number(String(r['Stars'] || 0).replace(/,/g, '')).toLocaleString()}</td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            } else if (corpStatsStore.activeTab === 'roster') {
+                const activeMembers = corpBundle.roster
+                    .filter(m => String(m['Status']).toLowerCase() === 'active')
+                    .sort((a, b) => (Number(a['SRT']) || 999) - (Number(b['SRT']) || 999));
+                area.innerHTML = `
+                    <h3 class="font-display text-lg font-bold text-white mb-3">${corpName} — Active Roster</h3>
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                            <th class="py-2.5 px-3">#</th><th class="py-2.5 px-3">Nickname</th><th class="py-2.5 px-3">Role</th>
+                            <th class="py-2.5 px-3">Location</th><th class="py-2.5 px-3">Local Time</th><th class="py-2.5 px-3">Socials</th>
+                        </tr></thead>
+                        <tbody class="divide-y divide-slate-800/70">
+                            ${activeMembers.map(m => {
+                                const tz = resolvePlayerTimeZone(m);
+                                const loc = [m['City'], m['State'], m['Country']].filter(Boolean).join(', ') || '—';
+                                const socials = [m['Reddit'] ? `u/${m['Reddit']}` : '', m['Facebook'] ? `FB: ${m['Facebook']}` : ''].filter(Boolean).join(' · ') || '—';
+                                return `<tr>
+                                    <td class="py-2.5 px-3 font-mono text-slate-400">${escapeHtml(m['SRT'])}</td>
+                                    <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(m['Nickname'])}</td>
+                                    <td class="py-2.5 px-3 text-amber-300">${escapeHtml(m['Position'] || 'Member')}</td>
+                                    <td class="py-2.5 px-3 text-slate-300">${escapeHtml(loc)}</td>
+                                    <td class="py-2.5 px-3 font-mono text-emerald-400">${escapeHtml(formatLocalTime(tz))}</td>
+                                    <td class="py-2.5 px-3 text-xs text-slate-400">${escapeHtml(socials)}</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>`;
+            }
+        }
+
+        function initCorpStatsUI() {
+            document.getElementById('cs-refresh-btn')?.addEventListener('click', () => {
+                ensureCorpStatsLoaded(true).then(() => {
+                    if (corpStatsStore.status === 'ready') showToast('Synced latest stats!');
+                    else if (corpStatsStore.status === 'unconfigured') showToast('Corp stats are not connected yet.', 'error');
+                    else showToast('Could not load stats right now.', 'error');
+                });
+            });
+            document.getElementById('cs-corp-selector')?.addEventListener('change', (e) => {
+                if (e.target.value !== 'ALL' && corpStatsStore.activeTab === 'cross') {
+                    corpStatsStore.activeTab = 'main-park';
+                    setCorpStatsTabStyles();
+                }
+                renderCorpStatsView();
+            });
+            document.querySelectorAll('.cs-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    corpStatsStore.activeTab = btn.getAttribute('data-cs-tab');
+                    setCorpStatsTabStyles();
+                    renderCorpStatsView();
+                });
+            });
+            renderCorpStatsView();
+        }
+
+        function setCorpStatsTabStyles() {
+            document.querySelectorAll('.cs-tab-btn').forEach(b => {
+                const active = b.getAttribute('data-cs-tab') === corpStatsStore.activeTab;
+                b.className = active
+                    ? 'cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950'
+                    : 'cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white';
+            });
+        }
+
+        // ================= HOME DASHBOARD WIDGETS =================
+        function renderHomeStats() {
+            const wrap = document.getElementById('home-stats-widgets');
+            if (!wrap) return;
+            const card = (icon, title, body) => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">${icon} ${title}</div>
+                    ${body}
+                </div>`;
+            const note = (t) => `<p class="text-xs text-slate-500">${t}</p>`;
+
+            if (corpStatsStore.status === 'unconfigured') {
+                wrap.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 bg-slate-900 border border-dashed border-slate-800 rounded-2xl p-5 text-sm text-slate-400">Corp stats are being connected. Check back soon!</div>`;
+                return;
+            }
+            if (corpStatsStore.status === 'idle' || corpStatsStore.status === 'loading') {
+                wrap.innerHTML = [1, 2, 3, 4].map(() => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 h-28 animate-pulse"></div>`).join('');
+                return;
+            }
+            if (corpStatsStore.status === 'error') {
+                wrap.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 bg-slate-900 border border-dashed border-slate-800 rounded-2xl p-5 text-sm text-slate-400">Could not load corp stats right now.</div>`;
+                return;
+            }
+
+            const { active, upcoming } = getEventStatus();
+            const tcGame = getCurrentTeddiesGame(corpStatsStore.tcRotation);
+            const eventBody = active
+                ? `<div class="font-display text-lg font-bold text-white">${escapeHtml(active['Emoji'] || '🎢')} ${escapeHtml(active['Event Name'])}</div>
+                   <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(active['Start Date'])} – ${escapeHtml(active['End Date'])}</div>`
+                : upcoming
+                    ? `<div class="text-xs text-slate-400">No active event. Next up:</div>
+                       <div class="font-display text-lg font-bold text-white">${escapeHtml(upcoming['Emoji'] || '🎢')} ${escapeHtml(upcoming['Event Name'])}</div>
+                       <div class="text-xs text-slate-400 mt-0.5">Starts ${escapeHtml(upcoming['Start Date'])}</div>`
+                    : note('No Main Park event scheduled today.');
+            const thisWeek = card('<i class="fa-solid fa-ticket text-amber-400"></i>', 'This Week',
+                `${eventBody}<div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-400">🧸 Teddies Challenge<div class="font-bold text-amber-300 text-sm">${escapeHtml(tcGame)}</div></div>`);
+
+            const crossRows = getCrossCorpRows();
+            const playersLogged = crossRows.reduce((s, r) => s + r.members, 0);
+            const tracked = card('<i class="fa-solid fa-building text-red-500"></i>', 'Corps Tracked',
+                `<div class="font-display text-3xl font-bold text-white">${corpStatsStore.corps.length}</div>
+                 <div class="text-xs text-slate-400 mt-0.5">participating corporations</div>
+                 <div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-400"><span class="font-bold text-white">${playersLogged.toLocaleString()}</span> players on the cross-corp boards</div>`);
+
+            const topCorps = [...crossRows].sort((a, b) => b.weeklyDc - a.weeklyDc).slice(0, 3);
+            const corpsWidget = card('<i class="fa-solid fa-trophy text-yellow-400"></i>', 'Top Corps · Weekly DC',
+                topCorps.length ? `<ol class="space-y-1.5">${topCorps.map((c, i) => `
+                    <li class="flex items-center justify-between gap-2 text-sm">
+                        <span class="truncate"><span class="font-mono text-slate-500 mr-1.5">${i + 1}.</span><span class="font-bold text-white">${escapeHtml(c.corpName)}</span></span>
+                        <span class="font-mono text-amber-300 shrink-0">+${c.weeklyDc.toLocaleString()}</span>
+                    </li>`).join('')}</ol>` : note('No opted-in corps yet.'));
+
+            const donors = crossRows.flatMap(r => r.players.map(p => ({ ...p, corpName: r.corpName })))
+                .filter(p => p.deltaDc > 0).sort((a, b) => b.deltaDc - a.deltaDc).slice(0, 5);
+            const donorsWidget = card('<i class="fa-solid fa-hand-holding-heart text-emerald-400"></i>', 'Top Donors · This Week',
+                donors.length ? `<ol class="space-y-1.5">${donors.map((p, i) => `
+                    <li class="flex items-center justify-between gap-2 text-sm">
+                        <span class="truncate"><span class="font-mono text-slate-500 mr-1.5">${i + 1}.</span><span class="font-bold text-white">${escapeHtml(p.nickname)}</span></span>
+                        <span class="font-mono text-emerald-400 shrink-0">+${p.deltaDc.toLocaleString()}</span>
+                    </li>`).join('')}</ol>` : note('No donation data yet.'));
+
+            wrap.innerHTML = thisWeek + tracked + corpsWidget + donorsWidget;
+        }
+
+        function renderHomeRecruit() {
+            const list = document.getElementById('home-recruit-list');
+            const summary = document.getElementById('home-recruit-summary');
+            if (!list) return;
+            const purposeLabel = { corp: 'Seeking a corp', gifting: 'Friend gifting', both: 'Corp + friends' };
+            const items = [
+                ...cachedListings.map(x => ({ type: 'corp', createdAt: x.createdAt, title: x.name, id: x.corpId,
+                    meta: `${x.seeking} spot${Number(x.seeking) === 1 ? '' : 's'} open · Lvl ${x.minLevel}+` })),
+                ...cachedApplicants.map(x => ({ type: 'player', createdAt: x.createdAt, title: x.name, id: x.playerId,
+                    meta: `Lvl ${x.level} · ${purposeLabel[x.purpose] || 'Looking'}` }))
+            ].map(i => ({ ...i, timeLeft: getRemainingTimeFormatted(i.createdAt) }))
+             .filter(i => i.timeLeft)
+             .sort((a, b) => b.createdAt - a.createdAt);
+
+            const corpCount = items.filter(i => i.type === 'corp').length;
+            const playerCount = items.length - corpCount;
+            if (summary) summary.textContent = items.length
+                ? `${corpCount} corp${corpCount === 1 ? '' : 's'} recruiting · ${playerCount} player${playerCount === 1 ? '' : 's'} looking`
+                : 'Nothing posted right now.';
+
+            if (!items.length) {
+                list.innerHTML = `<div class="text-center py-8 bg-slate-950/50 rounded-xl border border-dashed border-slate-800 text-sm text-slate-400">
+                    No active posts yet. Be the first to post your profile or list your corp!</div>`;
+                return;
+            }
+            list.innerHTML = items.slice(0, 6).map(i => `
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${i.type === 'corp' ? 'bg-red-950 text-red-400' : 'bg-blue-950 text-blue-400'}">
+                        <i class="fa-solid ${i.type === 'corp' ? 'fa-building' : 'fa-user'}"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white text-sm truncate">${escapeHtml(i.title)}</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider ${i.type === 'corp' ? 'text-red-400' : 'text-blue-400'}">${i.type === 'corp' ? 'Corp' : 'Player'}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate">${escapeHtml(i.meta)} · <i class="fa-solid fa-clock text-yellow-400"></i> ${escapeHtml(i.timeLeft)}</div>
+                    </div>
+                    <button type="button" data-home-copy="${escapeHtml(i.id)}" class="home-copy-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition-colors" title="Copy ID">
+                        <i class="fa-solid fa-copy text-yellow-300"></i>
+                    </button>
+                </div>`).join('');
+            list.querySelectorAll('.home-copy-btn').forEach(btn => {
+                btn.addEventListener('click', () => copyToClipboard(btn.getAttribute('data-home-copy'), 'Copied ID to clipboard!'));
+            });
+        }
+
+        function updateHomeMiniMall() {
+            const type = document.getElementById('home-mall-type')?.value || 'Common';
+            const qtyEl = document.getElementById('home-mall-qty');
+            const totalEl = document.getElementById('home-mall-total');
+            const lastEl = document.getElementById('home-mall-last');
+            const lastLabel = document.getElementById('home-mall-last-label');
+            if (!qtyEl || !totalEl || !lastEl) return;
+            const cfg = MALL_RARITY_CONFIG[type] || MALL_RARITY_CONFIG.Common;
+            const qty = Math.floor(Number(qtyEl.value.replace(/,/g, '').trim()));
+            if (!qtyEl.value.trim() || isNaN(qty) || qty < 1) {
+                totalEl.textContent = 'Enter # of cards';
+                lastEl.textContent = '—';
+                if (lastLabel) lastLabel.textContent = 'Price of Last Card';
+                return;
+            }
+            const total = Math.round((qty / 2) * (2 * cfg.basePrice + (qty - 1) * cfg.increment));
+            const last = cfg.basePrice + (qty - 1) * cfg.increment;
+            totalEl.textContent = total.toLocaleString('en-US');
+            lastEl.textContent = last.toLocaleString('en-US');
+            if (lastLabel) lastLabel.textContent = `Price of Last Card (${qty.toLocaleString('en-US')})`;
+        }
+
+        function initHomeAndStats() {
+            // Home shortcuts
+            document.getElementById('home-btn-recruit')?.addEventListener('click', () => switchSection('recruit', 'all'));
+            document.getElementById('home-open-recruit-btn')?.addEventListener('click', () => switchSection('recruit', 'all'));
+            document.getElementById('home-btn-corp-stats')?.addEventListener('click', () => switchSection('corp-stats'));
+            document.getElementById('home-open-corp-stats-btn')?.addEventListener('click', () => switchSection('corp-stats'));
+            document.getElementById('home-btn-calcs')?.addEventListener('click', () => switchSection('calculators'));
+            document.getElementById('home-more-calcs-btn')?.addEventListener('click', () => switchSection('calculators'));
+            document.getElementById('home-post-profile-btn')?.addEventListener('click', () => toggleApplicantModal(true));
+            document.getElementById('home-list-corp-btn')?.addEventListener('click', () => { switchSection('recruit', 'corps'); switchCorpSubTab('post'); });
+            document.getElementById('recruit-list-corp-btn')?.addEventListener('click', () => { switchRecruitView('corps'); switchCorpSubTab('post'); });
+
+            // Recruitment: view pills + one shared search box
+            document.querySelectorAll('.recruit-view-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchRecruitView(btn.getAttribute('data-recruit-view')));
+            });
+            document.getElementById('app-search-input')?.closest('.bg-slate-900')?.classList.add('hidden');
+            document.getElementById('search-input')?.parentElement?.classList.add('hidden');
+            document.getElementById('recruit-search-input')?.addEventListener('input', (e) => {
+                const appSearch = document.getElementById('app-search-input');
+                const corpSearch = document.getElementById('search-input');
+                if (appSearch) appSearch.value = e.target.value;
+                if (corpSearch) corpSearch.value = e.target.value;
+                renderApplicants();
+                renderListings();
+            });
+
+            // Home mini mall calculator
+            const qty = document.getElementById('home-mall-qty');
+            qty?.addEventListener('input', () => { formatInputWithCommas(qty, false); updateHomeMiniMall(); });
+            document.getElementById('home-mall-type')?.addEventListener('change', updateHomeMiniMall);
+            updateHomeMiniMall();
+
+            initCorpStatsUI();
+            renderHomeStats();
+            renderHomeRecruit();
+            ensureCorpStatsLoaded();
         }
 
         function switchCalculatorTool(toolName) {
@@ -3475,14 +4232,12 @@
         document.addEventListener('DOMContentLoaded', () => {
             // Top-level navigation
             const logoHomeBtn = document.getElementById('logo-home-btn');
-            if (logoHomeBtn) logoHomeBtn.addEventListener('click', () => switchSection('applicants'));
+            if (logoHomeBtn) logoHomeBtn.addEventListener('click', () => switchSection('home'));
 
-            const navApps = document.getElementById('nav-sec-applicants');
-            const navCorps = document.getElementById('nav-sec-corps');
-            const navCalcs = document.getElementById('nav-sec-calculators');
-            if (navApps) navApps.addEventListener('click', () => switchSection('applicants'));
-            if (navCorps) navCorps.addEventListener('click', () => switchSection('corps'));
-            if (navCalcs) navCalcs.addEventListener('click', () => switchSection('calculators'));
+            document.getElementById('nav-sec-home')?.addEventListener('click', () => switchSection('home'));
+            document.getElementById('nav-sec-recruit')?.addEventListener('click', () => switchSection('recruit'));
+            document.getElementById('nav-sec-calculators')?.addEventListener('click', () => switchSection('calculators'));
+            document.getElementById('nav-sec-corp-stats')?.addEventListener('click', () => switchSection('corp-stats'));
 
             // Calculator tool selector
             const selEnt = document.getElementById('select-calc-entertainer');
@@ -3926,6 +4681,7 @@
             updateExpansionUI();
             updateWaterParkUI();
             fetchListings();
+            initHomeAndStats();
         });
     </script>
 </body>
