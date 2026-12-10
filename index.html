@@ -2598,6 +2598,7 @@
             gainsPeriod: 'weekly',
             gainsDomain: 'dc',
             totalsDomain: 'rank',
+            hsScope: 'active',
             gainsWeek: null, gainsMonth: null, gainsYear: null, avgMode: 'six',
             pbPeriod: 'weekly'
         };
@@ -2765,6 +2766,21 @@
 
             // Blank rows (no CV and no DC) = player not in corp that week -> not a data point
             rawSnaps = rawSnaps.filter(s => !(s.cv === 0 && s.dc === 0));
+            // Copy/paste guard: if two players share an identical Lvl/CV/DC row in the same week, the row that jumps
+            // furthest from its own previous week is a data-entry error and is ignored (treated as not logged).
+            {
+                const groups = {};
+                rawSnaps.forEach(s => { if (s.lvl === 200 && s.cv === 2000 && s.dc === 20000) return; (groups[`${s.ts}|${s.lvl}|${s.cv}|${s.dc}`] ||= []).push(s); });
+                const bad = new Set();
+                Object.values(groups).filter(g => g.length > 1).forEach(g => {
+                    const scored = g.map(s => {
+                        const pv = rawSnaps.filter(x => x.uid === s.uid && x.ts < s.ts).sort((x, y) => y.ts - x.ts)[0];
+                        return { s, jump: pv ? Math.abs(s.dc - pv.dc) / Math.max(1, pv.dc) + Math.abs(s.cv - pv.cv) / Math.max(1, pv.cv) : Infinity };
+                    }).sort((x, y) => x.jump - y.jump);
+                    scored.slice(1).forEach(x => bad.add(x.s));
+                });
+                if (bad.size) rawSnaps = rawSnaps.filter(s => !bad.has(s));
+            }
             const byUid = {};
             rawSnaps.forEach(s => { (byUid[s.uid] ||= []).push(s); });
             Object.values(byUid).forEach(list => list.sort((a, b) => a.ts - b.ts));
@@ -3073,11 +3089,12 @@
                 .filter(p => p.isActive && p.birthdayDate.getTime() >= refTs - 31 * 86400000 && (p.birthdaySource === 'DOB Override' || p.history[0].ts > firstCorpTs))
                 .sort((x, y) => y.birthdayDate - x.birthdayDate);
 
+            const buildHS = (pool) => {
             const indiv = { weekly: {}, monthly: {}, yearly: {} };
             const corp = { weekly: {}, monthly: {}, yearly: {} };
             ['dc', 'cv', 'lvl'].forEach(dom => {
                 let bestIW = { val: 0, nickname: '—', uid: '', date: '—', ts: 0 };
-                Object.values(players).forEach(p => {
+                pool.forEach(p => {
                     if (p.pbWeekly[dom].val > bestIW.val) {
                         bestIW = { val: p.pbWeekly[dom].val, nickname: p.nickname, uid: p.uid, date: p.pbWeekly[dom].date, ts: p.pbWeekly[dom].ts || 0 };
                     }
@@ -3085,7 +3102,7 @@
                 indiv.weekly[dom] = bestIW;
 
                 let bestIM = { val: 0, nickname: '—', uid: '', date: '—' };
-                Object.values(players).forEach(p => {
+                pool.forEach(p => {
                     if (p.pbMonthly[dom].val > bestIM.val) {
                         bestIM = { val: p.pbMonthly[dom].val, nickname: p.nickname, uid: p.uid, date: p.pbMonthly[dom].date };
                     }
@@ -3094,7 +3111,7 @@
 
                 let bestIY = { val: 0, nickname: '—', uid: '', date: '—' };
                 years.forEach(yKey => {
-                    Object.values(players).forEach(p => {
+                    pool.forEach(p => {
                         const ySnaps = p.history.filter(h => h.yearKey === yKey && h.hasPrev);
                         const sum = dom === 'lvl'
                             ? ySnaps.filter(s => !s.wasMaxLvlAtStart).reduce((a, s) => a + s.deltaLvl, 0)
@@ -3113,6 +3130,11 @@
                 const bestCY = [...yearlySeries].sort((a, b) => b[dom] - a[dom])[0];
                 corp.yearly[dom] = bestCY ? { val: bestCY[dom], date: bestCY.yearKey } : { val: 0, date: '—' };
             });
+                return { indiv, corp };
+            };
+            const hsAll = buildHS(Object.values(players));
+            const hsAct = buildHS(Object.values(players).filter(p => p.isActive));
+            const indiv = hsAll.indiv, corp = hsAll.corp;
 
             const tzCounts = {};
             Object.values(players).filter(p => p.isActive).forEach(p => {
@@ -3156,7 +3178,7 @@
                 monthlyAwards,
                 streakDefs,
                 recordStreaksByCategory,
-                highScores: { indiv, corp },
+                highScores: { indiv, corp, indivActive: hsAct.indiv },
                 allMilestones,
                 timeZoneBreakdown,
                 monthBirthdays,
@@ -3277,6 +3299,9 @@
             renderCorpStatsView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+        // Standard competition ranking: ties share a rank, next rank skips (1,1,1,4)
+        function compRanks(vals) { const r = []; vals.forEach((v, i) => { r.push(i > 0 && v === vals[i - 1] ? r[i - 1] : i + 1); }); return r; }
 
         function fmtAvg(v, d) {
             if (v === null || v === undefined) return '—';
@@ -3584,6 +3609,7 @@
                 const sumWeeklyDc = rows.reduce((s, r) => s + r.weeklyDc, 0);
                 const sumTotalCv = rows.reduce((s, r) => s + r.totalCv, 0);
 
+                const xRanks = compRanks(rows.map(r => r.weeklyDc));
                 area.innerHTML = rows.length ? `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -3603,7 +3629,7 @@
                             <tbody class="divide-y divide-slate-800/70">
                                 ${rows.map((r, i) => `
                                     <tr class="hover:bg-slate-800/40 transition-colors">
-                                        <td class="py-2.5 px-3 font-mono text-slate-400">#${i + 1}</td>
+                                        <td class="py-2.5 px-3 font-mono text-slate-400">#${xRanks[i]}</td>
                                         <td class="py-2.5 px-3"><button type="button" data-open-corp="${escapeHtml(r.corpId)}" class="font-bold text-amber-300 hover:text-amber-200 underline decoration-amber-500/40 text-left">${escapeHtml(r.corpName)}</button></td>
                                         <td class="py-2.5 px-3 text-right font-mono">${r.members}</td>
                                         <td class="py-2.5 px-3 text-right font-mono text-amber-300 font-bold">+${r.weeklyDc.toLocaleString()}</td>
@@ -3638,7 +3664,7 @@
                 const selCls = 'bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5';
                 const mkSel = (kind, opts, cur) => `<select data-gains-select="${kind}" class="${selCls}">${opts.map(o => `<option value="${o.v}" ${String(o.v) === String(cur) ? 'selected' : ''}>${escapeHtml(o.l)}</option>`).join('')}</select>`;
                 let selectorHtml = '', bodyHtml = '', categoryTotal = 0;
-                const pRow = (i, link, cells) => `<tr class="hover:bg-slate-800/40"><td class="py-2.5 px-3 font-mono ${i < 3 ? 'text-yellow-400 font-bold' : 'text-slate-400'}">${i === null ? '—' : '#' + (i + 1)}</td><td class="py-2.5 px-3">${link}</td>${cells}</tr>`;
+                const pRow = (i, link, cells) => `<tr class="hover:bg-slate-800/40"><td class="py-2.5 px-3 font-mono ${i !== null && i <= 3 ? 'text-yellow-400 font-bold' : 'text-slate-400'}">${i === null ? '—' : '#' + i}</td><td class="py-2.5 px-3">${link}</td>${cells}</tr>`;
 
                 if (per === 'avg') {
                     const mode = corpStatsStore.avgMode === 'all' ? 'all' : 'six';
@@ -3647,6 +3673,7 @@
                     const list = act.filter(p => !(mode === 'six' && dom === 'dc' && p.dcExemptNow));
                     const ranked = list.filter(p => typeof get(p) === 'number').sort((x, y) => get(y) - get(x));
                     const unranked = list.filter(p => typeof get(p) !== 'number');
+                    const rks = compRanks(ranked.map(get));
                     const wkHead = mode === 'six' ? a.last6.map(w => `<th class="py-2.5 px-2 text-right font-mono">${escapeHtml(w.weekStart.replace(/\/\d{4}$/, ''))}</th>`).join('') : '';
                     const mkRow = (p, i) => {
                         const v = get(p);
@@ -3655,7 +3682,7 @@
                         return pRow(i, playerLink(p.uid, p.nickname) + ind, `<td class="py-2.5 px-3 text-right font-mono font-bold text-amber-300">${fmtAvg(v, dom)}</td>${wcells}`);
                     };
                     const legend = dom === 'dc' ? `<p class="text-[11px] text-slate-400 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1"></span>Under 100 avg DC: at risk of removal &nbsp;<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></span>100–300: danger zone &nbsp;300+: in the clear. DC-exempt players are hidden from the 6-week list.</p>` : '';
-                    bodyHtml = `${legend}<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]"><th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">${mode === 'six' ? '6-Wk' : 'All-Time'} Avg ${dom.toUpperCase()}</th>${wkHead}</tr></thead><tbody class="divide-y divide-slate-800/70">${ranked.map((p, i) => mkRow(p, i)).join('')}${unranked.map(p => mkRow(p, null)).join('')}</tbody></table></div>`;
+                    bodyHtml = `${legend}<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]"><th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">${mode === 'six' ? '6-Wk' : 'All-Time'} Avg ${dom.toUpperCase()}</th>${wkHead}</tr></thead><tbody class="divide-y divide-slate-800/70">${ranked.map((p, i) => mkRow(p, rks[i])).join('')}${unranked.map(p => mkRow(p, null)).join('')}</tbody></table></div>`;
                 } else {
                     if (per === 'weekly') selectorHtml = `<div class="mb-3">${mkSel('week', wk.map(w => ({ v: w.ts, l: 'Week of ' + w.weekStart })), selTs)}</div>`;
                     else if (per === 'monthly') selectorHtml = `<div class="mb-3">${mkSel('month', mo.map(m => ({ v: m, l: m })), selM)}</div>`;
@@ -3671,14 +3698,15 @@
                         return { uid: p.uid, nickname: p.nickname, val, hasData: snaps.length > 0 };
                     }).filter(r => r.hasData).sort((x, y) => y.val - x.val);
                     categoryTotal = rows.reduce((s, r) => s + r.val, 0);
+                    const rks = compRanks(rows.map(r => r.val));
                     bodyHtml = `<div class="mb-3 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs"><span class="text-slate-400 uppercase font-bold">Total Corp ${dom.toUpperCase()} Gained (${per})</span><span class="font-mono text-sm font-bold text-amber-300">+${fmtNum(categoryTotal, dom)}</span></div>
-                    <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]"><th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">${dom.toUpperCase()} Gains</th></tr></thead><tbody class="divide-y divide-slate-800/70">${rows.map((r, i) => pRow(i, playerLink(r.uid, r.nickname), `<td class="py-2.5 px-3 text-right font-mono font-bold text-amber-300">+${fmtNum(r.val, dom)}</td>`)).join('')}</tbody></table></div>`;
+                    <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]"><th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">${dom.toUpperCase()} Gains</th></tr></thead><tbody class="divide-y divide-slate-800/70">${rows.map((r, i) => pRow(rks[i], playerLink(r.uid, r.nickname), `<td class="py-2.5 px-3 text-right font-mono font-bold text-amber-300">+${fmtNum(r.val, dom)}</td>`)).join('')}</tbody></table></div>`;
                 }
 
                 const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
                 const recentHighScores = [];
                 ['dc', 'cv', 'lvl'].forEach(d => {
-                    const iw = a.highScores.indiv.weekly[d];
+                    const iw = a.highScores.indivActive.weekly[d];
                     if (iw && iw.ts >= thirtyDaysAgo && iw.val > 0) recentHighScores.push(`Individual Weekly ${d.toUpperCase()} Record: ${iw.nickname} (+${fmtNum(iw.val, d)} on ${iw.date})`);
                     const cw = a.highScores.corp.weekly[d];
                     if (cw && cw.ts >= thirtyDaysAgo && cw.val > 0) recentHighScores.push(`Corp Weekly ${d.toUpperCase()} Record: +${fmtNum(cw.val, d)} (${cw.date})`);
@@ -3772,13 +3800,14 @@
             else if (corpStatsStore.activeTab === 'totals') {
                 const dom = corpStatsStore.totalsDomain;
                 const act = Object.values(a.players).filter(p => p.isActive);
-                const rk = d => { const m = {}; [...act].sort((x, y) => y.latest[d] - x.latest[d]).forEach((p, i) => { m[p.uid] = i + 1; }); return m; };
+                const rk = d => { const m = {}; const s = [...act].sort((x, y) => y.latest[d] - x.latest[d]); const cr = compRanks(s.map(p => p.latest[d])); s.forEach((p, i) => { m[p.uid] = cr[i]; }); return m; };
                 const rDc = rk('dc'), rCv = rk('cv'), rLvl = rk('lvl');
                 const rows = act.map(p => dom === 'rank'
                     ? { uid: p.uid, nickname: p.nickname, val: (rDc[p.uid] + rCv[p.uid] + rLvl[p.uid]) / 3, r: [rDc[p.uid], rCv[p.uid], rLvl[p.uid]] }
                     : { uid: p.uid, nickname: p.nickname, val: p.latest[dom], lvl: p.latest.lvl })
                     .sort((x, y) => dom === 'rank' ? (x.val - y.val || x.r[0] - y.r[0]) : y.val - x.val);
                 const totalSum = rows.reduce((s, r) => s + r.val, 0);
+                const totRanks = compRanks(rows.map(r => r.val));
 
                 area.innerHTML = `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
@@ -3805,7 +3834,7 @@
                             <tbody class="divide-y divide-slate-800/70">
                                 ${rows.map((r, i) => `
                                     <tr class="hover:bg-slate-800/40">
-                                        <td class="py-2.5 px-3 font-mono ${i < 3 ? 'text-yellow-400 font-bold' : 'text-slate-400'}">#${i + 1}</td>
+                                        <td class="py-2.5 px-3 font-mono ${totRanks[i] <= 3 ? 'text-yellow-400 font-bold' : 'text-slate-400'}">#${totRanks[i]}</td>
                                         <td class="py-2.5 px-3">${playerLink(r.uid, r.nickname)}</td>
                                         <td class="py-2.5 px-3 text-right font-mono font-bold text-white">${dom === 'rank' ? r.val.toFixed(1) : fmtNum(r.val, dom)}</td>${dom === 'rank' ? r.r.map(x => `<td class="py-2.5 px-2 text-right font-mono text-slate-400">#${x}</td>`).join('') : ''}
                                     </tr>`).join('')}
@@ -3868,7 +3897,7 @@
                                     <div class="mt-1">${latestMa?.speedRunner ? `${playerLink(latestMa.speedRunner.uid, latestMa.speedRunner.nickname)} <span class="font-mono text-sky-400 block">+${latestMa.speedRunner.lvlGain.toLocaleString()} Lvl</span>` : '—'}</div>
                                 </div>
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                                    <div class="text-pink-400 font-bold uppercase">🦆 Rookie of the Month</div>
+                                    <div class="text-pink-400 font-bold uppercase">🐣 Rookie of the Month</div>
                                     <div class="mt-1">${latestMa?.rookieMonth ? `${playerLink(latestMa.rookieMonth.uid, latestMa.rookieMonth.nickname)} <span class="font-mono text-pink-300 block">+${latestMa.rookieMonth.dcGain.toLocaleString()} DC (≤ Lvl ${latestMa.monthRookieCap})</span>` : '—'}</div>
                                 </div>
                             </div>
@@ -3933,14 +3962,16 @@
                 area.innerHTML = `
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-                            <h3 class="font-display text-lg font-bold text-white mb-3">🏅 Individual High Scores (All-Time Corp Best)</h3>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-display text-lg font-bold text-white">🏅 Individual High Scores</h3>
+                                <select data-hs-scope class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5"><option value="active" ${corpStatsStore.hsScope !== 'all' ? 'selected' : ''}>Active Players</option><option value="all" ${corpStatsStore.hsScope === 'all' ? 'selected' : ''}>All Members</option></select></div>
                             <table class="w-full text-xs">
                                 <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
                                     <th class="py-2 text-left">Domain</th><th class="py-2 text-right">Weekly</th><th class="py-2 text-right">Monthly</th><th class="py-2 text-right">Yearly</th>
                                 </tr></thead>
                                 <tbody class="divide-y divide-slate-800/70">
                                     ${['dc', 'cv', 'lvl'].map(d => {
-                                        const w = a.highScores.indiv.weekly[d], m = a.highScores.indiv.monthly[d], y = a.highScores.indiv.yearly[d];
+                                        const hsI = corpStatsStore.hsScope === 'all' ? a.highScores.indiv : a.highScores.indivActive;
+                                        const w = hsI.weekly[d], m = hsI.monthly[d], y = hsI.yearly[d];
                                         return `<tr>
                                             <td class="py-2.5 font-bold uppercase text-amber-300">${d}</td>
                                             <td class="py-2.5 text-right font-mono">+${fmtNum(w.val, d)}<span class="block text-[10px] text-slate-400">${escapeHtml(w.nickname)} (${escapeHtml(w.date)})</span></td>
@@ -4046,6 +4077,9 @@
                     renderCorpStatsView();
                 });
             });
+            area.querySelectorAll('[data-hs-scope]').forEach(el => {
+                el.addEventListener('change', () => { corpStatsStore.hsScope = el.value; renderCorpStatsView(); });
+            });
             area.querySelectorAll('[data-avg-mode]').forEach(btn => {
                 btn.addEventListener('click', () => { corpStatsStore.avgMode = btn.dataset.avgMode; renderCorpStatsView(); });
             });
@@ -4079,6 +4113,8 @@
             document.querySelectorAll('.cs-tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     corpStatsStore.activeTab = btn.getAttribute('data-cs-tab');
+                    const csSel = document.getElementById('cs-corp-selector');
+                    if (corpStatsStore.activeTab !== 'cross' && csSel && csSel.value === 'ALL' && csSel.options.length > 1) csSel.value = csSel.options[1].value;
                     setCorpStatsTabStyles();
                     renderCorpStatsView();
                 });
