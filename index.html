@@ -15,6 +15,7 @@
         tailwind.config = {
             theme: {
                 extend: {
+ colors: { slate: Object.fromEntries([50,100,200,300,400,500,600,700,800,900,950].map(n => [n, `rgb(var(--s${n}) / <alpha-value>)`])) },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         display: ['Fredoka', 'sans-serif'],
@@ -86,7 +87,26 @@
             outline: 2px dashed #ffffff;
             outline-offset: -2px;
         }
-    </style>
+    :root{--s50:248 250 252;--s100:241 245 249;--s200:226 232 240;--s300:203 213 225;--s400:148 163 184;--s500:100 116 139;--s600:71 85 105;--s700:51 65 85;--s800:30 41 59;--s900:15 23 42;--s950:2 6 23;}html.light{--s50:2 6 23;--s100:15 23 42;--s200:30 41 59;--s300:51 65 85;--s400:71 85 105;--s500:100 116 139;--s600:148 163 184;--s700:203 213 225;--s800:226 232 240;--s900:255 255 255;--s950:248 250 252;}
+html.light body{background:#fff;color:#0f172a}html.light .hero-pattern{background-image:radial-gradient(rgba(15,23,42,.08) 1px,transparent 1px)}html.light .expansion-stage-viewport{background:#f8fafc;border-color:#cbd5e1}html.light .expansion-focused-lot{outline-color:#0f172a}html.light .text-slate-950{color:#020617}html.light svg text{fill:#334155}
+html.light .text-white:not(:is([class*="bg-blue-500"],[class*="bg-blue-600"],[class*="bg-blue-700"],[class*="bg-red-500"],[class*="bg-red-600"],[class*="bg-red-700"],[class*="bg-emerald-500"],[class*="bg-emerald-600"],[class*="bg-emerald-700"],[class*="bg-sky-500"],[class*="bg-sky-600"],[class*="bg-sky-700"],[class*="bg-indigo-500"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-purple-500"],[class*="bg-purple-600"],[class*="bg-purple-700"],[class*="bg-rose-500"],[class*="bg-rose-600"],[class*="bg-rose-700"],[class*="bg-green-500"],[class*="bg-green-600"],[class*="bg-green-700"],[class*="bg-gradient"])),html.light .hover\:text-white:hover{color:#0f172a}
+html.light .text-amber-100,html.light .text-amber-200,html.light .text-amber-300,html.light .text-amber-400{color:#92400e}
+html.light .text-yellow-100,html.light .text-yellow-200,html.light .text-yellow-300,html.light .text-yellow-400{color:#854d0e}
+html.light .text-emerald-100,html.light .text-emerald-200,html.light .text-emerald-300,html.light .text-emerald-400{color:#047857}
+html.light .text-sky-100,html.light .text-sky-200,html.light .text-sky-300,html.light .text-sky-400{color:#0369a1}
+html.light .text-blue-100,html.light .text-blue-200,html.light .text-blue-300,html.light .text-blue-400{color:#1d4ed8}
+html.light .text-red-100,html.light .text-red-200,html.light .text-red-300,html.light .text-red-400{color:#b91c1c}
+html.light .text-pink-100,html.light .text-pink-200,html.light .text-pink-300,html.light .text-pink-400{color:#be185d}
+html.light .text-purple-100,html.light .text-purple-200,html.light .text-purple-300,html.light .text-purple-400{color:#7e22ce}
+html.light .text-indigo-100,html.light .text-indigo-200,html.light .text-indigo-300,html.light .text-indigo-400{color:#4338ca}
+html.light .text-cyan-100,html.light .text-cyan-200,html.light .text-cyan-300,html.light .text-cyan-400{color:#0e7490}
+html.light .text-orange-100,html.light .text-orange-200,html.light .text-orange-300,html.light .text-orange-400{color:#c2410c}
+html.light .text-rose-100,html.light .text-rose-200,html.light .text-rose-300,html.light .text-rose-400{color:#be123c}
+html.light .text-green-100,html.light .text-green-200,html.light .text-green-300,html.light .text-green-400{color:#15803d}
+html.light .text-teal-100,html.light .text-teal-200,html.light .text-teal-300,html.light .text-teal-400{color:#0f766e}
+html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-300,html.light .text-violet-400{color:#6d28d9}
+</style>
+<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased custom-scrollbar overflow-x-hidden">
 
@@ -110,7 +130,8 @@
 
             <!-- Navigation Switcher Navbar -->
             <nav class="flex items-center space-x-1 sm:space-x-3">
-                <button id="nav-sec-home" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 bg-blue-600 text-white shadow-md">
+                <button type="button" onclick="const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}" class="px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-300 border border-slate-700" aria-label="Switch day or night theme" title="Day / night">🌓</button>
+<button id="nav-sec-home" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 bg-blue-600 text-white shadow-md">
                     <i class="fa-solid fa-house text-yellow-300"></i>
                     <span>Home</span>
                 </button>
@@ -1486,7 +1507,7 @@
 
             <div id="cs-nav-tabs" class="flex flex-wrap gap-2 bg-slate-900 p-3 rounded-xl border border-slate-800">
                 <button type="button" data-cs-tab="cross" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">Cross-Corp Leaderboards</button>
-                <button type="button" data-cs-tab="corp-overview" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Main Park &amp; Corp Hub</button>
+                <button type="button" data-cs-tab="corp-overview" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Main Park Gains</button>
                 <button type="button" data-cs-tab="totals" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Totals Leaderboard</button>
                 <button type="button" data-cs-tab="awards-streaks" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Awards &amp; Streaks</button>
                 <button type="button" data-cs-tab="records" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Personal Bests &amp; High Scores</button>
@@ -2590,6 +2611,7 @@
         };
 
         const corpStatsStore = {
+ ui: {}, retire: {},
             status: 'idle',
             corps: [], events: [], tcRotation: [],
             timeZones: { byState: {}, byCountry: {} },
@@ -2867,7 +2889,10 @@
                 });
 
                 const latest = enriched[enriched.length - 1];
+                const ret = corpStatsStore.retire[uid] || corpStatsStore.retire[latest.nickname.toLowerCase()] || { periods: [], now: false };
+                enriched.forEach(e => { e.retired = retiredIn(ret, e.ts, 7); });
                 players[uid] = {
+                    ret, status: !isActive ? 'Inactive' : ret.now ? 'Retired' : 'Active',
                     uid,
                     nickname: latest.nickname,
                     corpId,
@@ -3040,7 +3065,8 @@
                         if (!sn || !sn.hasPrev) return;
                         if (def.dom === 'dc' && sn.dcExempt) return;
                         if (def.dom === 'lvl' && sn.wasMaxLvlAtStart) return;
-                        if (def.test(wa, p.uid)) {
+                        if (sn.retired && !def.test(wa, p.uid)) return;
+ if (def.test(wa, p.uid)) {
                             if (curCount === 0) curStart = wa.weekStart;
                             curCount++;
                             if (curCount > bestCount) {
@@ -3073,7 +3099,7 @@
 
             const mean = arr => arr.length ? arr.reduce((x, y) => x + y, 0) / arr.length : null;
             Object.values(players).forEach(p => {
-                const val = (s, d) => !s || !s.hasPrev ? null : d === 'dc' ? (s.dcExempt ? 'EX' : s.deltaDc) : d === 'lvl' ? (s.wasMaxLvlAtStart ? 'NA' : s.deltaLvl) : s.deltaCv;
+                const val = (s, d) => !s || !s.hasPrev ? null : s.retired ? 'EX' : d === 'dc' ? (s.dcExempt ? 'EX' : s.deltaDc) : d === 'lvl' ? (s.wasMaxLvlAtStart ? 'NA' : s.deltaLvl) : s.deltaCv;
                 const nums = x => x.filter(v => typeof v === 'number');
                 const out = { all: {}, six: {}, weeks: last6.map(w => { const s = p.byTs[w.ts]; return { ts: w.ts, weekStart: w.weekStart, dc: val(s, 'dc'), cv: val(s, 'cv'), lvl: val(s, 'lvl') }; }) };
                 ['dc', 'cv', 'lvl'].forEach(d => {
@@ -3215,7 +3241,14 @@
             corpStatsStore.status = 'loading';
             renderHomeStats();
 
-            const [corpsRaw, eventsRaw, tcRaw, tzMatrix] = await Promise.all([
+            corpStatsStore.retire = {};
+ (await fetchCsvMatrix(MPR_URL).catch(() => [])).slice(1).forEach(r => {
+  const periods = [];
+  for (let i = 3; i < r.length; i += 2) { const b = parseDateSafe(r[i]), e = parseDateSafe(r[i + 1]); if (b) periods.push({ s: b.getTime(), e: e ? e.getTime() + 86399999 : Infinity, from: r[i], to: r[i + 1] || 'present' }); }
+  const rec = { periods, now: /^yes$/i.test((r[2] || '').trim()) || periods.some(x => x.s <= Date.now() && x.e >= Date.now()) };
+  [r[0], (r[1] || '').toLowerCase()].forEach(k => { if (k && k.trim()) corpStatsStore.retire[k.trim()] = rec; });
+ });
+ const [corpsRaw, eventsRaw, tcRaw, tzMatrix] = await Promise.all([
                 fetchCsvObjects(urls.corps),
                 fetchCsvObjects(urls.events).catch(() => []),
                 fetchCsvObjects(urls.tcRotation).catch(() => []),
@@ -3251,7 +3284,118 @@
             renderHomeStats();
         }
 
-        function getEventStatus(now = new Date()) {
+        
+const MPR_URL = 'https://docs.google.com/spreadsheets/d/1EM_robnR0O5WERDjzG-t4X0atT4Crh1iOPVCFt2Yfxc/gviz/tq?tqx=out:csv&headers=1&sheet=MPR';
+// Corp Park cycle: 13 days on, 8 off (21 days). Change the hour below to the real in-game start hour (UTC).
+const CP_ANCHOR = Date.UTC(2026, 10, 5, 0, 0), CP_CYCLE = 21 * 864e5, CP_LEN = 13 * 864e5;
+function cpText(now = Date.now()) {
+ const n = Math.floor((now - CP_ANCHOR) / CP_CYCLE), start = CP_ANCHOR + n * CP_CYCLE, on = now < start + CP_LEN;
+ const at = on ? start + CP_LEN : start + CP_CYCLE, h = Math.ceil((at - now) / 36e5);
+ return `${on ? 'Corp Park active, ends' : 'No Corp Event active, next starts'} ${new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric' })} (${Math.floor(h / 24)}d ${h % 24}h)`;
+}
+const retiredIn = (r, ts, days) => r.periods.some(x => x.s < ts + days * 864e5 && x.e >= ts);
+const U = (k, d) => corpStatsStore.ui[k] ?? d;
+const uiSel = (k, o, cur = U(k, o[0][0])) => `<select data-ui="${k}" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5">${o.map(([v, l]) => `<option value="${v}" ${v == cur ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}</select>`;
+const uiBtns = (k, o, cur = U(k, o[0][0])) => `<span class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800">${o.map(([v, l]) => `<button type="button" data-ui="${k}" data-v="${v}" class="px-3 py-1 rounded-lg text-xs font-bold ${v == cur ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">${l}</button>`).join('')}</span>`;
+const statusTag = p => p ? `<span class="ml-1.5 text-[10px] ${p.status === 'Active' ? 'text-emerald-400' : p.status === 'Retired' ? 'text-sky-400' : 'text-slate-500'}">(${p.status})</span>` : '';
+const MP = [['main', 'Main Park'], ['corp', 'Corp Park']];
+const table = (heads, rows) => `<div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm"><thead><tr class="border-b border-slate-800 text-slate-400">${heads.map((h, i) => `<th class="py-2 px-2 ${i > 1 ? 'text-right' : 'text-left'}">${h}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-800/70">${rows.map(r => `<tr>${r.map((c, i) => `<td class="py-2 px-2 ${i > 1 ? 'text-right font-mono' : ''}">${c}</td>`).join('')}</tr>`).join('') || '<tr><td class="py-3 text-slate-400">No results yet.</td></tr>'}</tbody></table></div>`;
+
+function cpEvents(a) {
+ const byNick = Object.fromEntries(Object.values(a.players).map(p => [p.nickname.toLowerCase(), p.uid])), ev = {};
+ a.cdl.forEach(r => {
+  const c = r.__cols || [], from = r['Event Start'] || r['Week Start'] || c[0], d = parseDateSafe(from);
+  if (!d) return;
+  const uid = String(r['UID'] || c[3] || '').trim(), name = String(r['NID'] || r['Nickname'] || c[4] || uid).trim();
+  const key = a.players[uid] ? uid : byNick[name.toLowerCase()] || (/^[0-9A-F]{12,}$/i.test(uid) ? uid : name);
+  const n = Math.round((d - CP_ANCHOR) / CP_CYCLE);
+  const e = ev[n] ||= { n, from, ts: d.getTime(), Midpoint: {}, Final: {} };
+  const cp = /final/i.test(r['Checkpoint'] || c[2]) ? 'Final' : 'Midpoint';
+  const row = e[cp][key] ||= { key, name, stars: 0 };
+  row.stars += parseNum(r['Stars'] ?? r['Score'] ?? c[5]); // repeat rows for one player are added together
+ });
+ return Object.values(ev).sort((x, y) => x.n - y.n);
+}
+const ranked = o => { const l = Object.values(o).sort((x, y) => y.stars - x.stars), r = compRanks(l.map(x => x.stars)); return l.map((x, i) => ({ ...x, rank: r[i] })); };
+const who = (a, link, x) => a.players[x.key] ? link(x.key, x.name) : escapeHtml(x.name);
+
+function cpTab(a, link) {
+ const ev = cpEvents(a).reverse();
+ const e = ev.find(x => String(x.n) === U('cpEv')) || ev[0];
+ if (!e) return '<p class="text-sm text-slate-400">No Corp Park results yet.</p>';
+ const has = k => Object.keys(e[k]).length, auto = has('Final') ? 'Final' : 'Midpoint';
+ const cp = has(U('cpCp', auto)) ? U('cpCp', auto) : auto;
+ return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="font-display text-lg font-bold text-white">${escapeHtml(a.corpName)} Corp Park Leaderboard</h3><p class="text-xs text-slate-400 mb-3">${cpText()}</p>
+ <div class="flex flex-wrap gap-2 mb-3">${uiSel('cpEv', ev.map(x => [String(x.n), x.from]), String(e.n))}${uiBtns('cpCp', [['Midpoint', 'Midpoint'], ['Final', 'Final']], cp)}${has('Final') ? '' : '<span class="text-xs text-slate-400 self-center">Final not reported yet</span>'}</div>
+ ${table(['Rank', 'Player', 'Stars'], ranked(e[cp]).map(x => ['#' + x.rank, who(a, link, x), x.stars.toLocaleString()]))}</div>`;
+}
+
+function cpDecorate(area, a, link) {
+ const tab = corpStatsStore.activeTab;
+ if (!['totals', 'records', 'awards-streaks'].includes(tab)) return;
+ const finals = cpEvents(a).filter(e => Object.keys(e.Final).length);
+ const all = {};
+ finals.forEach(e => ranked(e.Final).forEach(x => {
+  const t = all[x.key] ||= { ...x, total: 0, count: 0, best: 0, from: '' };
+  t.total += x.stars; t.count++;
+  if (x.stars > t.best) { t.best = x.stars; t.from = e.from; }
+ }));
+ const list = Object.values(all), cur = x => a.players[x.key]?.isActive;
+ const card = title => [...area.querySelectorAll('h3,h4')].find(h => h.textContent.includes(title))?.closest('.rounded-2xl');
+ const swap = (el, key, title, body, extra = '') => {
+  const corp = U(key, 'main') === 'corp', bar = `<div class="flex flex-wrap gap-2 mb-3">${uiSel(key, MP)}${extra}</div>`;
+  if (corp) el.innerHTML = `<h3 class="font-display text-lg font-bold text-white mb-2">${title}</h3>${bar}${body()}`;
+  else el.insertAdjacentHTML('afterbegin', bar);
+ };
+ if (tab === 'totals') {
+  const m = U('starMode', 'total'), val = x => m === 'avg' ? x.total / x.count : x.total;
+  swap(area.firstElementChild, 'totMode', `${escapeHtml(a.corpName)} Corp Park Totals`, () => {
+   const l = [...list].sort((x, y) => val(y) - val(x)), r = compRanks(l.map(val));
+   return `<div class="flex justify-end mb-2">${uiBtns('starMode', [['total', 'Total Stars'], ['avg', 'Stars Avg']])}</div><p class="text-[11px] text-slate-400 mb-2">Final results only. Average is over the events each player appears in.</p>` + table(['Rank', 'Player', 'Stars', 'Events'], l.map((x, i) => ['#' + r[i], who(a, link, x) + statusTag(a.players[x.key]), Math.round(val(x)).toLocaleString(), x.count]));
+  });
+ }
+ if (tab === 'records') {
+  swap(card('Individual High Scores'), 'hsMode', '🏅 Individual High Scores', () => {
+   const x = list.filter(x => U('hs', 'active') === 'all' || cur(x)).sort((p, q) => q.best - p.best)[0];
+   return table(['Player', '', 'Stars', 'Event start'], x ? [[who(a, link, x), '', x.best.toLocaleString(), x.from]] : []);
+  }, uiBtns('hs', [['active', 'Active'], ['all', 'All']]));
+  swap(card('Collective Corp'), 'colMode', '🏛️ Collective Corp High Scores', () => {
+   const b = finals.map(e => ({ from: e.from, sum: Object.values(e.Final).reduce((t, x) => t + x.stars, 0) })).sort((x, y) => y.sum - x.sum)[0];
+   return table(['Best event start', '', 'Corp Stars'], b ? [[b.from, '', b.sum.toLocaleString()]] : []);
+  });
+  swap(card('Member Personal Bests'), 'pbMode', 'Member Personal Bests', () => table(['Player', 'Event start', 'Best Stars'], list.filter(cur).sort((x, y) => y.best - x.best).map(x => [who(a, link, x), x.from, x.best.toLocaleString()])));
+ }
+ if (tab === 'awards-streaks') {
+  const defs = [1000, 5000, 10000, 20000].map(n => ({ label: `${n.toLocaleString()} Stars`, soft: true, test: x => x?.stars >= n }))
+   .concat([{ label: 'Superstar', test: x => x?.rank === 1 }, { label: 'Allstar', test: x => x?.rank === 2 }]);
+  const rk = finals.map(e => ({ e, m: Object.fromEntries(ranked(e.Final).map(x => [x.key, x])) }));
+  const streaks = defs.map(d => list.map(x => {
+   let n = 0, since = '', best = 0, range = '';
+   rk.forEach(({ e, m }) => {
+    if (d.test(m[x.key])) { if (!n++) since = e.from; if (n > best) { best = n; range = `${since} to ${e.from}`; } }
+    else if (!(d.soft && a.players[x.key] && retiredIn(a.players[x.key].ret, e.ts, 13))) n = 0;
+   });
+   return { ...x, n, since, best, range };
+  }));
+  const line = (label, txt) => `<div class="flex justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs mb-2"><span class="font-bold text-slate-200">${label}</span><span class="font-mono text-amber-300 text-right">${txt}</span></div>`;
+  const top = (l, f) => [...l].sort((x, y) => y[f] - x[f])[0];
+  swap(card('Highest Active'), 'actMode', '🔥 Highest Active Streaks', () => defs.map((d, i) => { const x = top(streaks[i].filter(cur), 'n'); return line(d.label, x?.n ? `${escapeHtml(x.name)} (${x.n} events, since ${x.since})` : 'None active'); }).join(''));
+  const lt = card('All-Time Longest'), scope = U('ltScope', 'active'), ok = x => scope === 'all' || cur(x);
+  const ltBtns = uiBtns('ltScope', [['active', 'Active'], ['all', 'All']]);
+  if (U('ltMode', 'main') === 'main') {
+   lt.innerHTML = '<h4 class="font-display text-base font-bold text-white mb-3">👑 All-Time Longest Streaks</h4>' + a.streakDefs.map(d => {
+    const p = Object.values(a.players).filter(p => scope === 'all' || p.isActive).sort((x, y) => y.streaks[d.key].best - x.streaks[d.key].best)[0], t = p?.streaks[d.key];
+    return line(d.label, t?.best ? `${escapeHtml(p.nickname)} (${t.best}w, ${t.bestRange})` : 'None yet');
+   }).join('');
+  }
+  swap(lt, 'ltMode', '👑 All-Time Longest Streaks', () => defs.map((d, i) => { const x = top(streaks[i].filter(ok), 'best'); return line(d.label, x?.best ? `${escapeHtml(x.name)} (${x.best} events, ${x.range})` : 'None yet'); }).join(''), ltBtns);
+  if (U('ltMode', 'main') === 'main') lt.firstElementChild.insertAdjacentHTML('beforeend', ltBtns);
+  const last = finals[finals.length - 1], top2 = last ? ranked(last.Final) : [];
+  area.firstElementChild.insertAdjacentHTML('afterend', `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="font-display text-lg font-bold text-white mb-2">Corp Park Awards</h3><p class="text-xs text-slate-400 mb-3">Final results, event starting ${last?.from || '—'}</p>${[[1, '⭐ Superstar'], [2, '🌠 Allstar']].map(([n, l]) => line(l, top2.filter(x => x.rank === n).map(x => `${who(a, link, x)} (${x.stars.toLocaleString()})`).join(', ') || '—')).join('')}</div>`);
+ }
+}
+
+function getEventStatus(now = new Date()) {
             const parsed = corpStatsStore.events.map(ev => {
                 const s = new Date(ev['Start Date']), e = new Date(ev['End Date']);
                 e.setHours(23, 59, 59, 999);
@@ -3274,7 +3418,7 @@
             const eventText = active
                 ? `${escapeHtml(active['Emoji'] || '🎢')} <strong>${escapeHtml(active['Event Name'])}</strong> (${escapeHtml(active['Start Date'])} – ${escapeHtml(active['End Date'])})`
                 : 'No active Main Park event scheduled today';
-            banner.innerHTML = `${eventText} &nbsp;•&nbsp; 🧸 Teddies Challenge: <strong class="text-amber-300">${escapeHtml(tcGame)}</strong> &nbsp;•&nbsp; 🎡 Corp Park: <span class="text-slate-400 font-semibold">No Corp Event active</span>`;
+            banner.innerHTML = `${eventText} &nbsp;•&nbsp; 🧸 Teddies Challenge: <strong class="text-amber-300">${escapeHtml(tcGame)}</strong> &nbsp;•&nbsp; 🎡 Corp Park: <span class="text-slate-400 font-semibold">${cpText()}</span>`;
         }
 
         function populateCorpDropdown() {
@@ -3386,7 +3530,7 @@
             if (!p) return;
 
             const modal = document.getElementById('player-profile-modal');
-            document.getElementById('pp-corp-badge').textContent = p.isActive ? analytics.corpName : `${analytics.corpName} • Former Member`;
+            document.getElementById('pp-corp-badge').textContent = `${analytics.corpName} • ${p.status}` + (p.ret.periods.length ? ` (retired ${p.ret.periods.map(x => x.from + ' to ' + x.to).join(', ')})` : '');
             document.getElementById('pp-dc-badge').innerHTML = dcBadgeHtml(p);
             document.getElementById('pp-player-name').textContent = p.nickname;
             document.getElementById('pp-player-uid').textContent = `UID: ${p.uid}`;
@@ -3649,14 +3793,14 @@
             const a = buildCorpAnalytics(selectedCorpId);
             if (!a) return msg('No data found for that corporation.');
 
-            const playerLink = (uid, name) => `<button type="button" data-open-player="${escapeHtml(uid)}" class="font-bold text-white hover:text-amber-300 underline decoration-slate-600 hover:decoration-amber-400 text-left">${escapeHtml(name)}</button>`;
+            const playerLink = (uid, name) => `<button type="button" data-open-player="${escapeHtml(uid)}" class="font-bold text-white hover:text-amber-300 underline decoration-slate-600 hover:decoration-amber-400 text-left">${escapeHtml(name)}</button>${statusTag(a.players[uid])}`;
 
             if (corpStatsStore.activeTab === 'corp-overview') {
                 const per = corpStatsStore.gainsPeriod;
                 const dom = corpStatsStore.gainsDomain;
                 const latest = a.latestWeek;
 
-                const act = Object.values(a.players).filter(p => p.isActive);
+                const act = Object.values(a.players).filter(p => U('gains', 'all') === 'all' || p.isActive);
                 const wk = [...a.weeks].reverse(), mo = a.monthlySeries.map(m => m.monthKey).reverse(), yr = a.yearlySeries.map(y => y.yearKey).reverse();
                 const selTs = wk.some(w => w.ts === corpStatsStore.gainsWeek) ? corpStatsStore.gainsWeek : (wk[0] ? wk[0].ts : 0);
                 const selM = mo.includes(corpStatsStore.gainsMonth) ? corpStatsStore.gainsMonth : mo[0];
@@ -3703,7 +3847,8 @@
                     <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]"><th class="py-2.5 px-3 w-16">Rank</th><th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">${dom.toUpperCase()} Gains</th></tr></thead><tbody class="divide-y divide-slate-800/70">${rows.map((r, i) => pRow(rks[i], playerLink(r.uid, r.nickname), `<td class="py-2.5 px-3 text-right font-mono font-bold text-amber-300">+${fmtNum(r.val, dom)}</td>`)).join('')}</tbody></table></div>`;
                 }
 
-                const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+                bodyHtml = `<div class="mb-3">${uiSel('gains', [['all', 'All Members'], ['current', 'Current Members']])}</div>` + bodyHtml;
+ const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
                 const recentHighScores = [];
                 ['dc', 'cv', 'lvl'].forEach(d => {
                     const iw = a.highScores.indivActive.weekly[d];
@@ -3845,7 +3990,7 @@
 
             else if (corpStatsStore.activeTab === 'awards-streaks') {
                 const latestWa = a.latestWeek ? a.weeklyAwardsByWeek[a.latestWeek.ts] : null;
-                const latestMa = a.monthlyAwards[a.monthlyAwards.length - 1] || null;
+                const latestMa = [...a.monthlyAwards].reverse().find(m => m.monthKey < new Date().toLocaleDateString('en-CA').slice(0, 7)) || null;
 
                 const streakRows = Object.values(a.players).filter(p => p.isActive).sort((p1, p2) => {
                     const s1 = p1.streaks.dc1000?.active || 0;
@@ -3955,7 +4100,7 @@
             }
 
             else if (corpStatsStore.activeTab === 'records') {
-                const pbPer = corpStatsStore.pbPeriod;
+                const pbPer = U('pbp', 'weekly');
                 const activePlayers = Object.values(a.players).filter(p => p.isActive)
                     .sort((x, y) => (pbPer === 'weekly' ? y.pbWeekly.dc.val - x.pbWeekly.dc.val : y.pbMonthly.dc.val - x.pbMonthly.dc.val));
 
@@ -3963,14 +4108,14 @@
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-display text-lg font-bold text-white">🏅 Individual High Scores</h3>
-                                <select data-hs-scope class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5"><option value="active" ${corpStatsStore.hsScope !== 'all' ? 'selected' : ''}>Active Players</option><option value="all" ${corpStatsStore.hsScope === 'all' ? 'selected' : ''}>All Members</option></select></div>
+                                ${uiBtns('hs', [['active', 'Active'], ['all', 'All']])}</div>
                             <table class="w-full text-xs">
                                 <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
                                     <th class="py-2 text-left">Domain</th><th class="py-2 text-right">Weekly</th><th class="py-2 text-right">Monthly</th><th class="py-2 text-right">Yearly</th>
                                 </tr></thead>
                                 <tbody class="divide-y divide-slate-800/70">
                                     ${['dc', 'cv', 'lvl'].map(d => {
-                                        const hsI = corpStatsStore.hsScope === 'all' ? a.highScores.indiv : a.highScores.indivActive;
+                                        const hsI = U('hs', 'active') === 'all' ? a.highScores.indiv : a.highScores.indivActive;
                                         const w = hsI.weekly[d], m = hsI.monthly[d], y = hsI.yearly[d];
                                         return `<tr>
                                             <td class="py-2.5 font-bold uppercase text-amber-300">${d}</td>
@@ -4010,10 +4155,7 @@
                                 <h3 class="font-display text-lg font-bold text-white">Member Personal Bests</h3>
                                 <p class="text-xs text-slate-400">Highest single-period gains and exact date achieved.</p>
                             </div>
-                            <select id="cs-pb-period-select" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-xs font-bold text-white">
-                                <option value="weekly" ${pbPer === 'weekly' ? 'selected' : ''}>Weekly Personal Bests</option>
-                                <option value="monthly" ${pbPer === 'monthly' ? 'selected' : ''}>Monthly Personal Bests</option>
-                            </select>
+                            ${uiBtns('pbp', [['weekly', 'Weekly'], ['monthly', 'Monthly']])}
                         </div>
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
@@ -4038,31 +4180,12 @@
             }
 
             else if (corpStatsStore.activeTab === 'corp-park') {
-                const rows = [...a.cdl].reverse();
-                area.innerHTML = `
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <h3 class="font-display text-lg font-bold text-white">${escapeHtml(a.corpName)} — Corp Park Log</h3>
-                            <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-400">No Corp Event active</span>
-                        </div>
-                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                            <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                                <th class="py-2.5 px-3">Event Window</th><th class="py-2.5 px-3">Checkpoint</th>
-                                <th class="py-2.5 px-3">Player</th><th class="py-2.5 px-3 text-right">Stars</th>
-                            </tr></thead>
-                            <tbody class="divide-y divide-slate-800/70">
-                                ${rows.map(r => `<tr>
-                                    <td class="py-2.5 px-3 font-mono text-slate-300">${escapeHtml(r['Event Start'] || r['Week Start'])} – ${escapeHtml(r['Event End'] || '')}</td>
-                                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-xs">${escapeHtml(r['Checkpoint'] || r['Mini Game'] || '—')}</span></td>
-                                    <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(r['NID'] || r['UID'])}</td>
-                                    <td class="py-2.5 px-3 text-right font-mono text-yellow-400 font-bold">${parseNum(r['Stars'] ?? r['Score']).toLocaleString()}</td>
-                                </tr>`).join('')}
-                            </tbody>
-                        </table>
-                    </div>`;
-            }
-
-            area.querySelectorAll('[data-open-player]').forEach(btn => {
+ area.innerHTML = cpTab(a, playerLink);
+ }
+ cpDecorate(area, a, playerLink);
+ area.querySelectorAll('button[data-ui]').forEach(b => b.addEventListener('click', () => { corpStatsStore.ui[b.dataset.ui] = b.dataset.v; renderCorpStatsView(); }));
+ area.querySelectorAll('select[data-ui]').forEach(b => b.addEventListener('change', () => { corpStatsStore.ui[b.dataset.ui] = b.value; renderCorpStatsView(); }));
+ area.querySelectorAll('[data-open-player]').forEach(btn => {
                 btn.addEventListener('click', () => openPlayerProfile(selectedCorpId, btn.dataset.openPlayer));
             });
             area.querySelectorAll('[data-gains-period]').forEach(btn => {
@@ -4173,7 +4296,7 @@
             const thisWeek = card('<i class="fa-solid fa-ticket text-amber-400"></i>', 'This Week',
                 `${eventBody}
                  <div class="mt-2.5 pt-2.5 border-t border-slate-800 text-xs text-slate-400">🧸 Teddies Challenge: <span class="font-bold text-amber-300">${escapeHtml(tcGame)}</span></div>
-                 <div class="mt-1 text-xs text-slate-400">🎡 Corp Park: <span class="font-semibold text-slate-300">No Corp Event active</span></div>`);
+                 <div class="mt-1 text-xs text-slate-400">🎡 Corp Park: <span class="font-semibold text-slate-300">${cpText()}</span></div>`);
 
             const crossRows = getCrossCorpRows();
             const playersLogged = crossRows.reduce((s, r) => s + r.members, 0);
