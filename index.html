@@ -3016,12 +3016,13 @@ html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-
                     const fallbackLvl = Math.max(0, monthLast.lvl - baselineLvl);
                     const fallbackCv = Math.max(0, monthLast.cv - baselineCv);
                     const fallbackDc = Math.max(0, monthLast.dc - baselineDc);
-                    const lvlGain = mSnaps.length ? mSnaps.filter(s => !s.wasMaxLvlAtStart).reduce((a, s) => a + s.deltaLvl, 0) : fallbackLvl;
+                    const lvlGain = Math.max(0, mSnaps.filter(s => !s.wasMaxLvlAtStart).reduce((a, s) => a + s.deltaLvl, 0), fallbackLvl);
                     const cvGain = mSnaps.length ? mSnaps.reduce((a, s) => a + s.deltaCv, 0) : fallbackCv;
                     const applicableDcSnaps = mSnaps.filter(s => !s.dcExempt && !s.retired);
+                    const applicableMonthWeeks = monthHistory.filter(s => !s.dcExempt && !s.retired).length;
                     const dcHasApplicableWeeks = applicableDcSnaps.length > 0;
                     const dcGain = dcHasApplicableWeeks ? applicableDcSnaps.reduce((a, s) => a + s.deltaDc, 0) :
-                        (monthHistory.some(s => !s.dcExempt && !s.retired) ? fallbackDc : 0);
+                        (applicableMonthWeeks > 0 ? fallbackDc : 0);
                     const entryLvl = baselineLvl;
                     const allMaxLvl = monthHistory.every(s => s.wasMaxLvlAtStart);
 
@@ -3029,7 +3030,7 @@ html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-
                     if (cvGain > p.pbMonthly.cv.val) p.pbMonthly.cv = { val: cvGain, date: mKey };
                     if (dcGain > p.pbMonthly.dc.val) p.pbMonthly.dc = { val: dcGain, date: mKey };
 
-                    playerMonthTotals.push({ uid: p.uid, nickname: p.nickname, lvlGain, cvGain, dcGain, dcWeeks: applicableDcSnaps.length, entryLvl, allMaxLvl });
+                    playerMonthTotals.push({ uid: p.uid, nickname: p.nickname, lvlGain, cvGain, dcGain, dcWeeks: applicableMonthWeeks, entryLvl, allMaxLvl });
                 });
 
                 monthlySeries.push({
@@ -3329,7 +3330,7 @@ function cpText(now = Date.now()) {
 }
 const retiredIn = (r, ts, days) => r.periods.some(x => x.s < ts + days * 864e5 && x.e >= ts);
 const U = (k, d) => corpStatsStore.ui[k] ?? d;
-const uiSel = (k, o, cur = U(k, o[0][0])) => `<select data-ui="${k}" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5">${o.map(([v, l]) => `<option value="${v}" ${v == cur ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}</select>`;
+const uiSel = (k, o, cur = U(k, o[0]?.[0] ?? '')) => `<select data-ui="${k}" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5">${o.map(([v, l]) => `<option value="${v}" ${v == cur ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}</select>`;
 const uiBtns = (k, o, cur = U(k, o[0][0])) => `<span class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800">${o.map(([v, l]) => `<button type="button" data-ui="${k}" data-v="${v}" class="px-3 py-1 rounded-lg text-xs font-bold ${v == cur ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">${l}</button>`).join('')}</span>`;
 const MP = [['main', 'Main Park'], ['corp', 'Corp Park']];
 const table = (heads, rows) => `<div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm"><thead><tr class="border-b border-slate-800 text-slate-400">${heads.map((h, i) => `<th class="py-2 px-2 ${i > 1 ? 'text-right' : 'text-left'}">${h}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-800/70">${rows.map(r => `<tr>${r.map((c, i) => `<td class="py-2 px-2 ${i > 1 ? 'text-right font-mono' : ''}">${c}</td>`).join('')}</tr>`).join('') || '<tr><td class="py-3 text-slate-400">No results yet.</td></tr>'}</tbody></table></div>`;
@@ -3362,7 +3363,6 @@ function playerCorpParkData(a, uid) {
  ['superstar','allstar'].forEach((key, ix) => {
   const targetRank = ix + 1; let active = 0, activeStart = '', best = 0, bestStart = '', bestEnd = '';
   cpEvents(a).filter(e => Object.keys(e.Final).length).forEach(e => {
-   if (player && retiredIn(player.ret, e.ts, 0)) return; // retirement pauses, but does not break, the event streak
    const entry = ranked(e.Final).find(x => x.key === uid);
    const rank = entry?.rank ?? null;
    if (rank === targetRank) {
@@ -3431,9 +3431,8 @@ function cpDecorate(area, a, link) {
   const streaks = defs.map(d => list.map(x => {
    let n = 0, since = '', activeEnd = '', best = 0, range = '';
    rk.forEach(({ e, m }) => {
-    if (a.players[x.key] && retiredIn(a.players[x.key].ret, e.ts, 0)) return;
     if (d.test(m[x.key])) { if (!n++) since = e.from; activeEnd = e.from; if (n > best) { best = n; range = `${since} – ${e.from}`; } }
-    else if (!(d.soft && a.players[x.key] && retiredIn(a.players[x.key].ret, e.ts, 0))) { n = 0; since = ''; activeEnd = ''; }
+    else { n = 0; since = ''; activeEnd = ''; }
    });
    return { ...x, n, since, activeEnd, best, range };
   }));
@@ -3452,7 +3451,7 @@ function cpDecorate(area, a, link) {
    return `<details class="text-right"><summary class="cursor-pointer underline decoration-dotted">Multiple Players (${best}${unit}${rangeSummary})</summary><div class="mt-2 text-left">${detail}</div></details>`;
   };
   swap(card('Highest Active'), 'actMode', '🔥 Highest Active Streaks', () => defs.map((d, i) => {
-   const rows = streaks[i].filter(cur).map(x => ({...x, activeRange: x.since && x.activeEnd ? `${x.since} – ${x.activeEnd}` : ''}));
+   const rows = streaks[i].filter(x => i >= 4 || cur(x)).map(x => ({...x, activeRange: x.since && x.activeEnd ? `${x.since} – ${x.activeEnd}` : ''}));
    return line(d.label, tiedLeaders(rows, 'n', 'e', 'activeRange'));
   }).join(''));
   const lt = card('All-Time Longest'), scope = U('ltScope', 'active'), ok = x => scope === 'all' || cur(x);
@@ -3464,7 +3463,7 @@ function cpDecorate(area, a, link) {
    }).join('');
   }
   swap(lt, 'ltMode', '👑 All-Time Longest Streaks', () => defs.map((d, i) => {
-   const rows = streaks[i].filter(ok);
+   const rows = streaks[i].filter(x => i >= 4 ? (scope === 'all' || true) : ok(x));
    const best = Math.max(0, ...rows.map(x => x.best || 0));
    const leaders = rows.filter(x => x.best === best && best > 0);
    if (!leaders.length) return line(d.label, 'None yet');
@@ -3476,8 +3475,15 @@ function cpDecorate(area, a, link) {
     : `<details class="text-right"><summary class="cursor-pointer underline decoration-dotted">Multiple Players (${best}e${rangeSummary})</summary><div class="mt-2 text-left">${detail}</div></details>`;
    return line(d.label, value);
   }).join(''), ltBtns);
-  const last = finals[finals.length - 1], top2 = last ? ranked(last.Final) : [];
-  area.firstElementChild.insertAdjacentHTML('afterend', `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="font-display text-lg font-bold text-white mb-2">Corp Park Awards</h3><p class="text-xs text-slate-400 mb-3">Final results, event starting ${last?.from || '—'}</p>${[[1, '⭐ Superstar', 'Most Stars Contributed'], [2, '🌠 Allstar', '2nd Most Stars Contributed']].map(([n, l, desc]) => `<div class="mb-2"><div class="font-bold text-slate-200">${l}</div><div class="text-[11px] text-slate-400 mb-1">${desc}</div><div class="text-xs text-amber-300">${top2.filter(x => x.rank === n).map(x => `${who(a, link, x)} (${x.stars.toLocaleString()})`).join(', ') || '—'}</div></div>`).join('')}</div>`);
+  const awardEvents = [...finals].reverse();
+  const defaultAwardEvent = awardEvents[0] || null;
+  const awardEvent = awardEvents.find(e => String(e.n) === U('cpAwardEvent', String(defaultAwardEvent?.n ?? ''))) || defaultAwardEvent;
+  const top2 = awardEvent ? ranked(awardEvent.Final) : [];
+  const recentAwardList = rankNo => awardEvents.slice(0, 5).map(e => {
+   const winners = ranked(e.Final).filter(x => x.rank === rankNo);
+   return `<div class="flex justify-between gap-2 py-1.5 border-b border-slate-800/70 text-xs"><span class="text-slate-400 shrink-0">${escapeHtml(e.from)}</span><span class="text-right text-amber-300">${winners.map(x => who(a, link, x)).join(', ') || '—'}</span></div>`;
+  }).join('') || '<div class="text-xs text-slate-500">No completed events yet.</div>';
+  area.firstElementChild.insertAdjacentHTML('afterend', `<div class="grid grid-cols-1 xl:grid-cols-2 gap-5"><div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="font-display text-lg font-bold text-white mb-2">Corp Park Awards</h3><div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-3"><span>Final results · Event starting</span>${uiSel('cpAwardEvent', awardEvents.map(e => [String(e.n), e.from]), String(awardEvent?.n ?? ''))}</div>${[[1, '⭐ Superstar', 'Most Stars Contributed'], [2, '🌠 Allstar', '2nd Most Stars Contributed']].map(([n, l, desc]) => `<div class="mb-3"><div class="font-bold text-slate-200">${l}</div><div class="text-[11px] text-slate-400 mb-1">${desc}</div><div class="text-xs text-amber-300">${top2.filter(x => x.rank === n).map(x => `${who(a, link, x)} (${x.stars.toLocaleString()})`).join(', ') || '—'}</div></div>`).join('')}</div><div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="font-display text-lg font-bold text-white mb-3">Past Corp Park Awards</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><div class="font-bold text-slate-200 text-sm mb-1">⭐ Superstar</div>${recentAwardList(1)}</div><div><div class="font-bold text-slate-200 text-sm mb-1">🌠 Allstar</div>${recentAwardList(2)}</div></div></div></div>`);
  }
 }
 
@@ -4074,13 +4080,18 @@ function getEventStatus(now = new Date()) {
             }
 
             else if (corpStatsStore.activeTab === 'awards-streaks') {
-                const latestWa = a.latestWeek ? a.weeklyAwardsByWeek[a.latestWeek.ts] : null;
+                const awardWeekOptions = Object.values(a.weeklyAwardsByWeek).sort((x, y) => x.ts - y.ts);
+                const defaultWa = awardWeekOptions[awardWeekOptions.length - 1] || null;
+                const awardWeekTs = Number(U('awardWeek', defaultWa?.ts ?? ''));
+                const latestWa = a.weeklyAwardsByWeek[awardWeekTs] || defaultWa;
                 const nowMa = new Date(); const currentMonthKey = `${nowMa.getFullYear()}-${String(nowMa.getMonth() + 1).padStart(2, '0')}`;
                 const prevMaDate = new Date(nowMa.getFullYear(), nowMa.getMonth() - 1, 1); const prevMonthKey = `${prevMaDate.getFullYear()}-${String(prevMaDate.getMonth() + 1).padStart(2, '0')}`;
                 const completedMonthlyAwards = [...a.monthlyAwards].filter(m => m.monthKey < currentMonthKey);
-                const latestMa = completedMonthlyAwards.find(m => m.monthKey === prevMonthKey)
+                const defaultMa = completedMonthlyAwards.find(m => m.monthKey === prevMonthKey)
                     || [...completedMonthlyAwards].reverse().find(m => m.mvp || m.entrepreneurship || m.speedRunner || m.rookieMonth)
-                    || null;
+                    || completedMonthlyAwards[completedMonthlyAwards.length - 1] || null;
+                const awardMonthKey = U('awardMonth', defaultMa?.monthKey || '');
+                const latestMa = completedMonthlyAwards.find(m => m.monthKey === awardMonthKey) || defaultMa;
 
                 const streakRows = Object.values(a.players).filter(p => p.isActive).sort((p1, p2) => {
                     const s1 = p1.streaks.dc1000?.active || 0;
@@ -4115,7 +4126,7 @@ function getEventStatus(now = new Date()) {
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
                             <h3 class="font-display text-lg font-bold text-white mb-1">Weekly Awards</h3>
-                            <p class="text-xs text-slate-400 mb-3">Week of ${escapeHtml(latestWa?.weekStart || '—')}</p>
+                            <div class="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-400"><span>Week of</span>${uiSel('awardWeek', awardWeekOptions.map(w => [String(w.ts), w.weekStart]), String(latestWa?.ts ?? ''))}</div>
                             <div class="space-y-3 text-xs">
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
                                     <div><div class="text-amber-400 font-bold uppercase">🌟 Rising Star</div><div class="text-slate-400">Highest avg rank across Lvl, CV &amp; DC</div></div>
@@ -4130,7 +4141,7 @@ function getEventStatus(now = new Date()) {
 
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
                             <h3 class="font-display text-lg font-bold text-white mb-1">Monthly Awards</h3>
-                            <p class="text-xs text-slate-400 mb-3">Month: ${escapeHtml(latestMa?.monthKey || '—')}</p>
+                            <div class="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-400"><span>Month</span>${uiSel('awardMonth', completedMonthlyAwards.map(m => [m.monthKey, m.monthKey]), latestMa?.monthKey || '')}</div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
                                     <div class="text-amber-400 font-bold uppercase">🏆 MVP (Most DC)</div><div class="text-[10px] text-slate-500">Highest applicable DC gains for the month</div>
@@ -4215,8 +4226,7 @@ function getEventStatus(now = new Date()) {
                 area.innerHTML = `
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-display text-lg font-bold text-white">🏅 Individual High Scores</h3>
-                                ${uiBtns('hs', [['active', 'Active'], ['all', 'All']])}</div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-display text-lg font-bold text-white">🏅 Individual High Scores</h3></div>
                             <table class="w-full text-xs">
                                 <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
                                     <th class="py-2 text-left">Domain</th><th class="py-2 text-right">Weekly</th><th class="py-2 text-right">Monthly</th><th class="py-2 text-right">Yearly</th>
