@@ -2995,7 +2995,7 @@ html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-
                     const prior = p.history.filter(h => h.ts < monthStartTs).slice(-1)[0];
                     const firstInMonth = p.history.find(h => h.monthKey === mKey);
                     const snap = firstInMonth || prior;
-                    if (firstInMonth) monthStartByUid[p.uid] = firstInMonth.hasPrev ? firstInMonth.prevLvl : firstInMonth.lvl;
+                    if (firstInMonth) monthStartByUid[p.uid] = firstInMonth.hasPrev ? firstInMonth.prevLvl : (prior?.lvl ?? firstInMonth.lvl);
                     else if (prior) monthStartByUid[p.uid] = prior.lvl;
                     return snap;
                 }).filter(Boolean);
@@ -3016,7 +3016,12 @@ html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-
                     const fallbackLvl = Math.max(0, monthLast.lvl - baselineLvl);
                     const fallbackCv = Math.max(0, monthLast.cv - baselineCv);
                     const fallbackDc = Math.max(0, monthLast.dc - baselineDc);
-                    const lvlGain = Math.max(0, mSnaps.filter(s => !s.wasMaxLvlAtStart).reduce((a, s) => a + s.deltaLvl, 0), fallbackLvl);
+                    // Speed Runner uses the full month boundary, not only rows with hasPrev.
+                    // This handles November-style gaps/rejoin baselines while still excluding players
+                    // who were already maxed for the entire month.
+                    const monthStartedBelowMax = baselineLvl < 999 || monthHistory.some(s => !s.wasMaxLvlAtStart);
+                    const inMonthLvlGain = monthHistory.filter(s => !s.wasMaxLvlAtStart).reduce((a, s) => a + Math.max(0, s.deltaLvl || 0), 0);
+                    const lvlGain = monthStartedBelowMax ? Math.max(inMonthLvlGain, fallbackLvl) : 0;
                     const cvGain = mSnaps.length ? mSnaps.reduce((a, s) => a + s.deltaCv, 0) : fallbackCv;
                     const applicableDcSnaps = mSnaps.filter(s => !s.dcExempt && !s.retired);
                     const applicableMonthWeeks = monthHistory.filter(s => !s.dcExempt && !s.retired).length;
@@ -3629,6 +3634,10 @@ function getEventStatus(now = new Date()) {
             document.getElementById('pp-player-uid').textContent = `UID: ${p.uid}`;
 
             let profilePeriod = 'weekly';
+            let profileWeek = p.history[p.history.length - 1]?.ts ?? 0;
+            let profileMonth = p.latest.monthKey;
+            let profileYear = p.latest.yearKey;
+            let milestoneFilter = 'All';
             let activityMode = 'main';
             let personalBestMode = 'main';
             let chartDomain = 'dc';
@@ -3641,10 +3650,16 @@ function getEventStatus(now = new Date()) {
                     : '—';
 
                 const latest = p.latest;
+                const weekOptions = p.history.map(h => ({ value: h.ts, label: h.weekStart }));
+                const monthKeys = [...new Set(p.history.map(h => h.monthKey))].sort();
+                const yearKeys = [...new Set(p.history.map(h => h.yearKey))].sort();
+                if (!weekOptions.some(x => x.value === Number(profileWeek))) profileWeek = latest.ts;
+                if (!monthKeys.includes(profileMonth)) profileMonth = latest.monthKey;
+                if (!yearKeys.includes(profileYear)) profileYear = latest.yearKey;
                 let periodSnaps = [];
-                if (profilePeriod === 'weekly') periodSnaps = latest.hasPrev ? [latest] : [];
-                else if (profilePeriod === 'monthly') periodSnaps = p.history.filter(h => h.monthKey === latest.monthKey && h.hasPrev);
-                else if (profilePeriod === 'yearly') periodSnaps = p.history.filter(h => h.yearKey === latest.yearKey && h.hasPrev);
+                if (profilePeriod === 'weekly') periodSnaps = p.history.filter(h => h.ts === Number(profileWeek) && h.hasPrev);
+                else if (profilePeriod === 'monthly') periodSnaps = p.history.filter(h => h.monthKey === profileMonth && h.hasPrev);
+                else if (profilePeriod === 'yearly') periodSnaps = p.history.filter(h => h.yearKey === profileYear && h.hasPrev);
                 else periodSnaps = p.history.filter(h => h.hasPrev);
 
                 const gainDc = periodSnaps.filter(s => !s.dcExempt && !s.retired).reduce((a, s) => a + s.deltaDc, 0);
@@ -3714,9 +3729,12 @@ function getEventStatus(now = new Date()) {
                             <h4 class="font-display text-base font-bold text-white">Activity Gains</h4>
                             <div class="flex flex-wrap gap-1.5 items-center">
                                 <select data-pp-activity-mode class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5"><option value="main" ${activityMode === 'main' ? 'selected' : ''}>Main Park</option><option value="corp" ${activityMode === 'corp' ? 'selected' : ''}>Corp Park</option></select>
-                                ${activityMode === 'main' ? ['weekly', 'monthly', 'yearly', 'all-time'].map(per => `
-                                    <button type="button" data-pp-period="${per}" class="pp-period-btn px-2.5 py-1 rounded-lg text-xs font-bold capitalize ${profilePeriod === per ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${per}</button>
-                                `).join('') : ''}
+                                ${activityMode === 'main' ? `<select data-pp-period class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5">
+                                    ${['weekly','monthly','yearly','all-time'].map(per => `<option value="${per}" ${profilePeriod === per ? 'selected' : ''}>${per === 'all-time' ? 'All-time' : per[0].toUpperCase()+per.slice(1)}</option>`).join('')}
+                                </select>
+                                ${profilePeriod === 'weekly' ? `<select data-pp-period-value="week" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5">${weekOptions.slice().reverse().map(w => `<option value="${w.value}" ${Number(profileWeek) === w.value ? 'selected' : ''}>Week of ${escapeHtml(w.label)}</option>`).join('')}</select>` : ''}
+                                ${profilePeriod === 'monthly' ? `<select data-pp-period-value="month" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5">${monthKeys.slice().reverse().map(m => `<option value="${m}" ${profileMonth === m ? 'selected' : ''}>${m}</option>`).join('')}</select>` : ''}
+                                ${profilePeriod === 'yearly' ? `<select data-pp-period-value="year" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5">${yearKeys.slice().reverse().map(y => `<option value="${y}" ${profileYear === y ? 'selected' : ''}>${y}</option>`).join('')}</select>` : ''}` : ''}
                             </div>
                         </div>
                         ${activityMode === 'main' ? `<div class="grid grid-cols-3 gap-3 text-center">
@@ -3773,12 +3791,14 @@ function getEventStatus(now = new Date()) {
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
-                            <h4 class="font-display text-base font-bold text-white mb-2.5">Recent Milestones</h4>
-                            ${p.milestones.length ? `<ul class="space-y-2 text-xs">${p.milestones.slice(0, 6).map(m => `
-                                <li class="flex items-center justify-between bg-slate-900 px-3 py-2 rounded-lg border border-slate-800">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5"><h4 class="font-display text-base font-bold text-white">Recent Milestones</h4>
+                                <div class="flex flex-wrap gap-1">${['All','Lvl','CV','DC'].map(f => `<button type="button" data-pp-milestone-filter="${f}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${milestoneFilter === f ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${f}</button>`).join('')}</div>
+                            </div>
+                            ${p.milestones.length ? `<div class="max-h-80 overflow-y-auto pr-1"><ul class="space-y-2 text-xs">${p.milestones.filter(m => milestoneFilter === 'All' || m.type === milestoneFilter).map(m => `
+                                <li class="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800">
                                     <span class="font-bold text-white">${escapeHtml(m.label)}</span>
-                                    <span class="font-mono text-slate-400">${escapeHtml(m.weekStart)}</span>
-                                </li>`).join('')}</ul>` : '<p class="text-xs text-slate-500">No logged milestones yet.</p>'}
+                                    <span class="font-mono text-slate-400 whitespace-nowrap">${escapeHtml(m.weekStart)}</span>
+                                </li>`).join('') || '<li class="text-xs text-slate-500 py-2">No milestones in this category.</li>'}</ul></div>` : '<p class="text-xs text-slate-500">No logged milestones yet.</p>'}
                         </div>
                         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
                             <h4 class="font-display text-base font-bold text-white mb-2.5">🧸 Teddies Challenge High Scores &amp; History</h4>
@@ -3789,9 +3809,11 @@ function getEventStatus(now = new Date()) {
 
                 body.querySelectorAll('[data-pp-activity-mode]').forEach(el => el.addEventListener('change', () => { activityMode = el.value; chartRange = 'all'; renderModalContent(); }));
                 body.querySelectorAll('[data-pp-pb-mode]').forEach(el => el.addEventListener('change', () => { personalBestMode = el.value; renderModalContent(); }));
-                body.querySelectorAll('.pp-period-btn').forEach(btn => {
-                    btn.addEventListener('click', () => { profilePeriod = btn.dataset.ppPeriod; renderModalContent(); });
-                });
+                body.querySelector('[data-pp-period]')?.addEventListener('change', el => { profilePeriod = el.target.value; renderModalContent(); });
+                body.querySelector('[data-pp-period-value="week"]')?.addEventListener('change', el => { profileWeek = Number(el.target.value); renderModalContent(); });
+                body.querySelector('[data-pp-period-value="month"]')?.addEventListener('change', el => { profileMonth = el.target.value; renderModalContent(); });
+                body.querySelector('[data-pp-period-value="year"]')?.addEventListener('change', el => { profileYear = el.target.value; renderModalContent(); });
+                body.querySelectorAll('[data-pp-milestone-filter]').forEach(btn => btn.addEventListener('click', () => { milestoneFilter = btn.dataset.ppMilestoneFilter; renderModalContent(); }));
                 body.querySelectorAll('.pp-range-btn').forEach(btn => {
                     btn.addEventListener('click', () => { const r = btn.dataset.ppRange; chartRange = (r === 'all' || r === chartRange) ? 'all' : r; renderModalContent(); });
                 });
