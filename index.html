@@ -1506,8 +1506,8 @@ html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-
             </section>
 
             <div id="cs-nav-tabs" class="flex flex-wrap gap-2 bg-slate-900 p-3 rounded-xl border border-slate-800">
-                <button type="button" data-cs-tab="dashboard" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Corp Dashboard</button>
                 <button type="button" data-cs-tab="cross" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">Cross-Corp Leaderboards</button>
+                <button type="button" data-cs-tab="dashboard" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Corp Dashboard</button>
                 <button type="button" data-cs-tab="corp-overview" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Main Park Gains</button>
                 <button type="button" data-cs-tab="totals" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Totals Leaderboard</button>
                 <button type="button" data-cs-tab="awards-streaks" class="cs-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">Awards &amp; Streaks</button>
@@ -3380,10 +3380,12 @@ function cpEvents(a) {
   if (!d) return;
   const uid = String(r['UID'] || c[3] || '').trim(), name = String(r['NID'] || r['Nickname'] || c[4] || uid).trim();
   const key = a.players[uid] ? uid : byUid[norm(uid)] || byNick[name.toLowerCase()] || (/^[0-9A-F]{12,}$/i.test(uid) ? uid : name);
+  const nick = a.players[key]?.nickname;
+  const label = /^[0-9A-F]{12,}$/i.test(name) && nick && nick.toLowerCase() !== name.toLowerCase() ? `${name} (${nick})` : name;
   const n = d.getTime();
   const e = ev[n] ||= { n, from, ts: d.getTime(), Midpoint: {}, Final: {} };
   const cp = /final/i.test(r['Checkpoint'] || c[2]) ? 'Final' : 'Midpoint';
-  const row = e[cp][key] ||= { key, name, stars: 0 };
+  const row = e[cp][key] ||= { key, name: label, stars: 0 };
   row.stars += parseNum(r['Stars'] ?? r['Score'] ?? c[5]); // repeat rows for one player are added together
  });
  return Object.values(ev).sort((x, y) => x.n - y.n);
@@ -3486,18 +3488,18 @@ function cpDecorate(area, a, link) {
    return `<details class="text-right"><summary class="cursor-pointer underline decoration-dotted">Multiple Players (${best}${unit}${rangeSummary})</summary><div class="mt-2 text-left">${detail}</div></details>`;
   };
   swap(card('Highest Active'), 'actMode', '🔥 Highest Active Streaks', () => defs.map((d, i) => {
-   const rows = streaks[i].filter(cur).map(x => ({...x, activeRange: x.since && x.activeEnd ? `${x.since} – ${x.activeEnd}` : ''}));
+   const rows = streaks[i].filter(x => U('act', 'active') === 'all' || cur(x)).map(x => ({...x, activeRange: x.since && x.activeEnd ? `${x.since} – ${x.activeEnd}` : ''}));
    return line(d.label, tiedLeaders(rows, 'n', 'e', 'activeRange'));
-  }).join(''));
+  }).join(''), uiBtns('act', [['active', 'Active'], ['all', 'All']]));
   const lt = card('All-Time Longest');
   if (U('ltMode', 'main') === 'main') {
    lt.innerHTML = '<h4 class="font-display text-base font-bold text-white mb-3">👑 All-Time Longest Streaks</h4>' + a.streakDefs.map(d => {
-    const p = Object.values(a.players).filter(p => p.isActive).sort((x, y) => y.streaks[d.key].best - x.streaks[d.key].best)[0], t = p?.streaks[d.key];
+    const p = Object.values(a.players).filter(p => U('lts', 'active') === 'all' || p.isActive).sort((x, y) => y.streaks[d.key].best - x.streaks[d.key].best)[0], t = p?.streaks[d.key];
     return line(d.label, t?.best ? `${who(a, link, {key:p.uid,name:p.nickname})} (${t.best}w, ${escapeHtml(t.bestRange)})` : 'None yet');
    }).join('');
   }
   swap(lt, 'ltMode', '👑 All-Time Longest Streaks', () => defs.map((d, i) => {
-   const rows = streaks[i].filter(cur);
+   const rows = streaks[i].filter(x => U('lts', 'active') === 'all' || cur(x));
    const best = Math.max(0, ...rows.map(x => x.best || 0));
    const leaders = rows.filter(x => x.best === best && best > 0);
    if (!leaders.length) return line(d.label, 'None yet');
@@ -3508,7 +3510,7 @@ function cpDecorate(area, a, link) {
     ? `${who(a, link, leaders[0])} (${best}e${rangeSummary})`
     : `<details class="text-right"><summary class="cursor-pointer underline decoration-dotted">Multiple Players (${best}e${rangeSummary})</summary><div class="mt-2 text-left">${detail}</div></details>`;
    return line(d.label, value);
-  }).join(''));
+  }).join(''), uiBtns('lts', [['active', 'Active'], ['all', 'All']]));
   const awardEvents = [...finals].reverse();
   const defaultAwardEvent = awardEvents[0] || null;
   const awardEvent = awardEvents.find(e => String(e.n) === U('cpAwardEvent', String(defaultAwardEvent?.n ?? ''))) || defaultAwardEvent;
@@ -4001,7 +4003,7 @@ function getEventStatus(now = new Date()) {
             const dcAll=goalRows.slice().sort((x,y)=>(y.s.deltaDc||0)-(x.s.deltaDc||0));
             const weekly4=()=>`<div class="g3 gw">${boards({...weeklyLists,dc:{list:dcAll,get:x=>x.s.deltaDc||0}},40).slice(16,-6)}<div><h4 class="lbh">DC Goal</h4>${table(['✓'],dcAll.slice(0,40).map(x=>[x.s.dcExempt?'EX':(x.s.deltaDc||0)>=goal?'<span class="yes">Yes</span>':'<span class="no">No</span>']),40)}</div></div>`;
             const month=P.filter(p=>p.isActive).map(p=>{const h=p.history.filter(x=>x.monthKey===mKey&&x.hasPrev);return {p,lvl:sum(h,'deltaLvl'),cv:sum(h,'deltaCv'),dc:sum(h.filter(x=>!x.dcExempt&&!x.retired),'deltaDc')};});
-            const monthLists=Object.fromEntries(D.map(d=>[d,{list:month.filter(x=>d!=='dc'||!retiredForMonth(a,x.p,mKey)).sort((x,y)=>y[d]-x[d]),get:x=>x[d]}]));
+            const monthLists=Object.fromEntries(D.map(d=>[d,{list:month.filter(x=>d!=='dc'||!retiredForMonth(a,x.p,mKey)).filter(x=>d!=='lvl'||!(x.p.history.find(h=>h.monthKey===mKey&&h.hasPrev)?.wasMaxLvlAtStart??x.p.latest.lvl>=999)).sort((x,y)=>y[d]-x[d]),get:x=>x[d]}]));
             const ms=(a.monthlySeries||[]).find(x=>x.monthKey===mKey)||{};
             const all=snapRows.map(x=>({p:x.p,...x.s})), rankIn=d=>{const v=all.map(x=>x[d]).sort((x,y)=>y-x);return u=>v.indexOf(u)+1;}, R=Object.fromEntries(D.map(d=>[d,rankIn(d)]));
             all.forEach(x=>x.overall=(R.lvl(x.lvl)+R.cv(x.cv)+R.dc(x.dc))/3); all.sort((x,y)=>x.overall-y.overall);
@@ -4038,7 +4040,7 @@ function getEventStatus(now = new Date()) {
             const sec=(cls,title,body)=>`<section class="${cls}">${title?`<h3>${title}</h3>`:''}${body}</section>`;
             const p35=v=>`<div class="p35"><b>${v??'&nbsp;'}</b><span>Bottom 35% Player Levels</span></div>`;
             const sheet=[
-              sec('purple','',`<div class="top"><div class="ttl"><strong>Weekly Wrap-Up</strong><span>Week: ${E(dateLabel)}</span></div>${table(null,[['Members',memberCount],['Proficient',met],['Prof %',pct+'%']],0,'box lab1')}${pie(Number(pct))}${table(null,[['Goal/Mem',fmt(goal)],['Corp Goal',fmt(goal*goalRows.length)],['Donations',fmt(weekly.dc)]],0,'box lab1')}${table(['Weekly Awards','Winner','Streak'],[['Rookie of the Week',nameOf(rookie),rookie?`${st(a.players[rookie.uid],'rookieWeek').active} (${st(a.players[rookie.uid],'rookieWeek').best})`:'—'],['Rising Star',nameOf(rising),rising?`${st(a.players[rising.uid],'risingStar').active} (${st(a.players[rising.uid],'risingStar').best})`:'—']],0,'box aw')}</div><h3 class="lb">Weekly Leaderboards</h3>${weekly4()}${p35(latestWa?.p35LvlThreshold)}`),
+              sec('purple','',`<div class="top"><div class="ttl"><strong>Weekly Wrap-Up</strong><span>Week: ${E(dateLabel)}</span></div>${table(null,[['Members',memberCount],['Proficient',met],['Prof %',pct+'%']],0,'box lab1')}<div class="piebox">${pie(Number(pct))}</div>${table(null,[['Goal/Mem',fmt(goal)],['Corp Goal',fmt(goal*goalRows.length)],['Donations',fmt(weekly.dc)]],0,'box lab1')}${table(['Weekly Awards','Winner','Streak'],[['Rookie of the Week',nameOf(rookie),rookie?`${st(a.players[rookie.uid],'rookieWeek').active} (${st(a.players[rookie.uid],'rookieWeek').best})`:'—'],['Rising Star',nameOf(rising),rising?`${st(a.players[rising.uid],'risingStar').active} (${st(a.players[rising.uid],'risingStar').best})`:'—']],0,'box aw')}</div><h3 class="lb">Weekly Leaderboards</h3>${weekly4()}${p35(latestWa?.p35LvlThreshold)}`),
               sec('green','',`<div class="top mtop">${table(null,[['<strong>Monthly Metrics</strong>'],[`Month: ${E(mw?.label)}`],[`Week ${mw?.week??'—'} of ${mw?.total??'—'}`]])}<div class="mtot"><h4>Current Monthly Totals</h4>${table(null,[['Δ Lvl',fmt(ms.lvl)],['Δ CV',fmtCv(ms.cv)],['Δ DC',fmt(ms.dc)]])}</div><div class="maw"><h4>Monthly Awards (${shown.name})</h4>${table(['Rookie of the Month','Speed Runner','Entrepreneurship','MVP'],[['rookieMonth','speedRunner','entrepreneurship','mvp'].map(k=>latestMonthly?.[k]?nameOf(latestMonthly[k]):'&nbsp;')])}</div></div><h3 class="lb">Monthly Leaderboards (as of ${E(asOf)})</h3>${boards(monthLists,40)}${p35((a.monthlyAwards||[]).find(m=>m.monthKey===mKey)?.rookieCap)}`),
               sec('blue','',`<div class="top"><strong>Individual<br>High Scores</strong>${table(null,hsRows.map(r=>r.slice(0,4)),0,'box hs')}${table(null,hsRows.map(r=>r.slice(4)),0,'box hs')}</div><h3 class="lb">All-Time Leaderboards (as of ${E(asOf)})</h3>${allTime}`),
               sec('purple','Last Week’s Individual Δ DC',`<div class="bars">${bars}</div>`),
@@ -4153,6 +4155,16 @@ function getEventStatus(now = new Date()) {
 #cs-dashboard-capture .p35{display:flex;width:210px;border:1px solid #222;margin-top:-1px;font-weight:800}
 #cs-dashboard-capture .p35 b{width:40px;text-align:center;background:#fff;padding:2px}
 #cs-dashboard-capture .p35 span{flex:1;background:var(--h);padding:2px 4px;border-left:1px solid #222}
+#cs-dashboard-capture{width:max-content;grid-template-columns:680px 680px minmax(504px,max-content)}
+#cs-dashboard-capture .top,#cs-dashboard-capture .top:not(.mtop){padding:0;gap:0;height:66px;min-height:66px;align-items:stretch}
+#cs-dashboard-capture .top>*,#cs-dashboard-capture .top table.box,#cs-dashboard-capture .mtop>.mtot,#cs-dashboard-capture .mtop>.maw{margin:0;border:0;align-self:stretch}
+#cs-dashboard-capture .top>*+*,#cs-dashboard-capture .top table.box:not(:first-child){border-left:1.5px solid #000}
+#cs-dashboard-capture .top table{height:66px}
+#cs-dashboard-capture .mtot,#cs-dashboard-capture .maw{display:flex;flex-direction:column}
+#cs-dashboard-capture .mtot table,#cs-dashboard-capture .maw table{flex:1;height:auto}
+#cs-dashboard-capture .piebox{display:flex;align-items:center;justify-content:center;padding:0 8px}
+#cs-dashboard-capture h3.lb{border-top:1.5px solid #000}
+#cs-dashboard-capture .brand small{display:block;text-align:left;font-size:12.5px;line-height:1.5;padding-left:8px}
 </style><div style="overflow:auto"><div id="cs-dashboard-capture">${sheet}</div></div></div>
               <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><h3 class="font-display text-lg font-bold text-white">Weekly Summary</h3><p class="text-xs text-slate-400">Text-based summary of corp activity.</p></div><button type="button" id="cs-copy-summary" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold"><i class="fa-regular fa-copy mr-1.5"></i>Copy Summary</button></div><textarea id="cs-weekly-summary" readonly class="w-full min-h-[440px] rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs leading-relaxed text-slate-200 font-mono">${escapeHtml(summary)}</textarea></div>
             </div>`;
@@ -4177,7 +4189,7 @@ function getEventStatus(now = new Date()) {
                 const copySummary = document.getElementById('cs-copy-summary');
                 copySummary?.addEventListener('click', async () => { const t=document.getElementById('cs-weekly-summary'); try { await navigator.clipboard.writeText(t.value); showToast('Weekly summary copied!'); } catch(e) { t.select(); document.execCommand('copy'); showToast('Weekly summary copied!'); } });
                 area.querySelectorAll('[data-open-player]').forEach(btn => btn.addEventListener('click', () => openPlayerProfile(selectedCorpId, btn.dataset.openPlayer)));
-                { const el=document.getElementById('cs-dashboard-capture'); if (el) el.style.zoom=Math.min(1,Math.max(.5,el.parentElement.clientWidth/1900)); }
+                { const el=document.getElementById('cs-dashboard-capture'); if (el) el.style.zoom=Math.min(1,Math.max(.5,el.parentElement.clientWidth/el.offsetWidth)); }
                 const dashboardBlob = async () => {
                     const target = document.getElementById('cs-dashboard-capture');
                     if (!window.html2canvas) await new Promise((resolve, reject) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc); });
@@ -4190,12 +4202,21 @@ function getEventStatus(now = new Date()) {
                     } finally { fix.remove(); target.style.zoom = z; }
                 };
                 const downloadBlob = blob => { const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = 'corp-dashboard.png'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); showToast('Dashboard image downloaded.'); };
+                // Phones only allow sharing straight from a tap, and building the image takes too long, so ask for a second tap
+                const showPhotoSaver = file => {
+                    const url = URL.createObjectURL(file), box = document.createElement('div');
+                    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.95);display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;overflow:auto';
+                    box.innerHTML = `<p class="text-sm text-white text-center">Tap <b>Save to Photos</b>, then choose <b>Save Image</b>. You can also press and hold the picture.</p><div class="flex gap-2"><button type="button" data-save class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 text-sm font-bold">Save to Photos</button><button type="button" data-close class="px-4 py-2 rounded-lg bg-slate-700 text-white text-sm font-bold">Close</button></div><img src="${url}" alt="Corp dashboard" style="max-width:100%;-webkit-touch-callout:default">`;
+                    document.body.appendChild(box);
+                    const save = box.querySelector('[data-save]');
+                    if (!navigator.canShare?.({ files: [file] })) save.remove();
+                    save.onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') showToast('Press and hold the picture to save it.', 'error'); } };
+                    box.querySelector('[data-close]').onclick = () => { box.remove(); URL.revokeObjectURL(url); };
+                };
                 document.getElementById('cs-save-dashboard')?.addEventListener('click', async () => {
                     try {
                         const blob = await dashboardBlob(), file = new File([blob], 'corp-dashboard.png', { type: 'image/png' });
-                        if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-                            try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
-                        }
+                        if (matchMedia('(pointer: coarse)').matches) { showPhotoSaver(file); return; }
                         downloadBlob(blob);
                     } catch (e) { showToast('Could not create dashboard image. Try again.', 'error'); }
                 });
@@ -4473,8 +4494,8 @@ function getEventStatus(now = new Date()) {
                 });
 
                 const highestActive = a.streakDefs.map(def => {
-                    const eligible = Object.values(a.players).filter(p => p.isActive)
-                        .map(p => ({ p, st: p.streaks[def.key] }))
+                    const eligible = Object.values(a.players).filter(p => U('act', 'active') === 'all' || p.isActive)
+                        .map(p => ({ p, st: p.streaks[def.key] && { ...p.streaks[def.key], end: p.isActive ? a.latestWeek?.weekStart : p.history[p.history.length - 1]?.weekStart } }))
                         .filter(x => x.st && x.st.active > 0);
                     const bestCount = Math.max(0, ...eligible.map(x => x.st.active));
                     const leaders = eligible.filter(x => x.st.active === bestCount);
@@ -4542,7 +4563,7 @@ function getEventStatus(now = new Date()) {
                                 ${highestActive.map(h => `
                                     <div class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
                                         <span class="font-bold text-slate-200">${escapeHtml(h.label)}</span>
-                                        <span class="font-mono text-amber-300">${streakLeaderHtml(h.leaders, h.count, 'w', st => `${st.activeStart} – ${a.latestWeek?.weekStart || st.activeStart}`, 'text-amber-300')}</span>
+                                        <span class="font-mono text-amber-300">${streakLeaderHtml(h.leaders, h.count, 'w', st => `${st.activeStart} – ${st.end || st.activeStart}`, 'text-amber-300')}</span>
                                     </div>`).join('')}
                             </div>
                         </div>
@@ -4550,7 +4571,7 @@ function getEventStatus(now = new Date()) {
                             <h4 class="font-display text-base font-bold text-white mb-3">👑 All-Time Longest Streaks</h4>
                             <div class="space-y-2 text-xs">
                                 ${a.streakDefs.map(def => {
-                                    const eligible = Object.values(a.players).filter(p => p.isActive).map(p => ({p, st:p.streaks[def.key]})).filter(x => x.st);
+                                    const eligible = Object.values(a.players).filter(p => U('lts', 'active') === 'all' || p.isActive).map(p => ({p, st:p.streaks[def.key]})).filter(x => x.st);
                                     const best = Math.max(0, ...eligible.map(x => x.st.best || 0));
                                     const leaders = eligible.filter(x => x.st.best === best && best > 0);
                                     const details = leaders.map(({p,st}) => `<div class="py-1">${playerLink(p.uid,p.nickname)} <span class="font-mono text-emerald-400">(${best}w · ${escapeHtml(st.bestRange)})</span></div>`).join('');
