@@ -2816,7 +2816,7 @@ html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-
             rawSnaps.forEach(s => {
                 const prevTs = logTs[logTs.indexOf(s.ts) - 1];
                 const d = new Date(s.ts);
-                s.hasDelta = !!prevTs && s.ts - prevTs <= 10 * 864e5;
+                s.hasDelta = !!prevTs && s.ts - prevTs <= 13.5 * 864e5;
                 s.start = s.hasDelta ? new Date(prevTs) : new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7);
                 s.weekStart = s.start.toLocaleDateString('en-US');
                 s.monthKey = `${s.start.getFullYear()}-${String(s.start.getMonth() + 1).padStart(2, '0')}`;
@@ -2836,7 +2836,7 @@ html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-
             // A snapshot only has a valid 'previous' if the player also logged in the immediately preceding report week
             // and that week is contiguous (no data break). Otherwise it is a fresh baseline.
             const prevCorpTs = {};
-            weeks.forEach((w, i) => { const pw = weeks[i - 1]; prevCorpTs[w.ts] = (pw && (w.ts - pw.ts) / 86400000 <= 10) ? pw.ts : null; });
+            weeks.forEach((w, i) => { const pw = weeks[i - 1]; prevCorpTs[w.ts] = (pw && (w.ts - pw.ts) / 86400000 <= 13.5) ? pw.ts : null; });
             const last6 = weeks.filter(w => w.hasDelta).slice(-6);
 
             const players = {};
@@ -3010,7 +3010,7 @@ html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-
                 const firstWeekTs = (logged[0] || mWeeks[0]).ts;
                 const starts = logged.map(w => w.start), end = starts[starts.length - 1];
                 const fromFirstWeek = !!starts.length && starts[0].getDate() <= 7;
-                const complete = fromFirstWeek && starts.every((d, i) => !i || d - starts[i - 1] <= 10 * 864e5)
+                const complete = fromFirstWeek && starts.every((d, i) => !i || d - starts[i - 1] <= 13.5 * 864e5)
                     && new Date(end.getTime() + 7 * 864e5).getMonth() !== end.getMonth();
 
                 const [monthYear, monthNum] = mKey.split('-').map(Number);
