@@ -4001,20 +4001,65 @@ function getEventStatus(now = new Date()) {
             if (!rosterLines.length) rosterLines.push('• No roster changes.');
             const finalWeek = !!mw0 && mw0.week === mw0.total;
             const recapMonthly = (a.monthlyAwards || []).find(m => m.monthKey === latest?.monthKey);
+            // Weekly text recap: streaks, personal bests and new corp records
+            const streakLine = (key, label) => {
+                const list = active.map(p => ({ n: p.nickname, c: p.streaks?.[key]?.active || 0 })).filter(x => x.c >= 2).sort((x, y) => y.c - x.c);
+                return `• ${label}: ${list.map(x => `${x.n} ${x.c}`).join(', ') || '—'}`;
+            };
+            const pbLine = (dom, label, unit) => {
+                const list = active.filter(p => latest && p.pbWeekly?.[dom]?.ts === latest.ts && p.history.some(h => h.hasPrev && h.ts < latest.ts))
+                    .sort((x, y) => y.pbWeekly[dom].val - x.pbWeekly[dom].val);
+                return `• ${label}: ${list.map(p => `${p.nickname} (${fmt(p.pbWeekly[dom].val)}${unit})`).join(', ') || '—'}`;
+            };
+            const recordLines = [];
+            const everyone = Object.values(a.players);
+            const domains = [['lvl', 'Δ Lvl', '', ' levels'], ['cv', 'Δ CV', ' M', ' M'], ['dc', 'Δ DC', '', ' points']];
+            const counts = (s, dom) => dom === 'lvl' ? !s.wasMaxLvlAtStart : dom === 'dc' ? !s.dcExempt && !s.retired : true;
+            const delta = { lvl: 'deltaLvl', cv: 'deltaCv', dc: 'deltaDc' };
+            // Weekly: this week has to beat every earlier week outright
+            domains.forEach(([dom, label, unit, corpUnit]) => {
+                let now = 0, before = 0, names = [];
+                everyone.forEach(p => p.history.forEach(s => {
+                    if (!latest || !s.hasPrev || !counts(s, dom)) return;
+                    const v = s[delta[dom]] || 0;
+                    if (s.ts < latest.ts) before = Math.max(before, v);
+                    else if (s.ts === latest.ts && v > now) { now = v; names = [p.nickname]; }
+                    else if (s.ts === latest.ts && v === now && v > 0) names.push(p.nickname);
+                }));
+                if (before > 0 && now > before) recordLines.push(`• Individual Weekly ${label}: ${names.join(', ')} (${fmt(now)}${unit}) on week of ${dateLabel}`);
+                const prior = a.weeklySeries.filter(w => latest && w.ts < latest.ts).map(w => w[dom]);
+                if (prior.some(v => v > 0) && weekly[dom] > Math.max(...prior)) recordLines.push(`• Corp Weekly ${label}: ${fmt(weekly[dom])}${corpUnit} on week of ${dateLabel}`);
+            });
+            // Monthly: only once the month is complete (its final week)
+            if (finalWeek && recapMonthly?.mvp) {
+                const key = latest.monthKey, month = String(mw0.label).split(' ')[0];
+                domains.forEach(([dom, label, unit, corpUnit]) => {
+                    const mine = everyone.filter(p => p.pbMonthly[dom].date === key);
+                    const best = Math.max(0, ...mine.map(p => p.pbMonthly[dom].val));
+                    const old = Math.max(0, ...everyone.filter(p => p.pbMonthly[dom].date !== key).map(p => p.pbMonthly[dom].val));
+                    const i = a.monthlySeries.findIndex(m => m.monthKey === key);
+                    const prior = a.monthlySeries.slice(0, Math.max(0, i)).map(m => m[dom]);
+                    if (!prior.some(v => v > 0)) return;
+                    if (best > old) recordLines.push(`• Individual Monthly ${label}: ${mine.filter(p => p.pbMonthly[dom].val === best).map(p => p.nickname).join(', ')} (${fmt(best)}${unit}) on month of ${month}`);
+                    if (a.monthlySeries[i][dom] > Math.max(...prior)) recordLines.push(`• Corp Monthly ${label}: ${fmt(a.monthlySeries[i][dom])}${corpUnit} on month of ${month}`);
+                });
+            }
             const summary = [
                 'Hey, Team!','',`Here's a recap of week ${dateLabel}.`,'',
                 'Corp-Wide:',`• Corp Proficiency: ${corpProficiency}`,`• Corp Δ DC: ${fmt(weekly.dc)}`,'',
                 'Highlights/Awards:',
                 `• Δ Lvl - Top 3: ${topList(topLvl,'deltaLvl',fmt)}`,
                 `• Δ CV - Top 3: ${topList(topCv,'deltaCv',fmtCv)}`,
+                `• Δ DC - Top 3: ${topList(topDc,'deltaDc',fmt)}`,
                 `• 1,000+ DC: ${dc1000.map((x,i)=>`${i<3?medals[i]+' ':''}${x.p.nickname} ${fmt(x.s.deltaDc)}`).join(', ') || '—'} (${dc1000.length} players)`,
                 `• Rookie of the Week: ${rookie ? `🐣🏆 ${a.players[rookie.uid]?.nickname || rookie.nickname} (${fmt(rookie.deltaDc)} Δ DC, Lvl ≤ ${latestWa?.p35LvlThreshold ?? '—'})` : '🐣🏆 —'}`,
                 `• Rising Star: ${rising ? `✨🏆 ${a.players[rising.uid]?.nickname || rising.nickname}` : '✨🏆 —'}`,'',
-                'Personal Bests:',`• Δ CV: ${topCv.slice(0,2).map(x=>`${x.p.nickname} (${fmtCv(x.s.deltaCv)})`).join(', ') || '—'}`,'',
+                'Personal Bests:',pbLine('cv','Δ CV',' M'),pbLine('dc','Δ DC',''),'',
                 'Milestones:',`• Lvl: ${milestoneList('lvl').map(m=>`${m.nickname} (${m.label})`).join(', ') || '—'}`,`• CV: ${milestoneList('cv').map(m=>`${m.nickname} (${m.label})`).join(', ') || '—'}`,`• DC: ${milestoneList('dc').map(m=>`${m.nickname} (${m.label})`).join(', ') || '—'}`,'',
                 `Teddies Challenge (${teddiesLabel(teddiesGame)}):`,`${tcRows.map((x,i)=>`${medals[i]||`#${i+1}`} ${a.players[x.uid]?.nickname||x.uid} ${fmt(x.entry.score)}${x.entry.rank?` (🌎 #${x.entry.rank})`:''}`).join(' | ') || '—'}`,'',
                 ...(cpLast ? [`Corp Park (${cpRange}) – ${cpStage} Stars:`, cpList.slice(0,3).map(x=>`${medals[x.rank-1]||''} ${cpName(x)} ${fmt(x.stars)} ⭐`).join(' | '), ''] : []),
-                'Streaks:',`• Δ Lvl - Top 3: ${topLvl.slice(0,3).map(x=>`${x.p.nickname} ${fmt(x.s.deltaLvl)}`).join(', ') || '—'}`,`• Δ DC - Top 3: ${topDc.slice(0,3).map(x=>`${x.p.nickname} ${fmt(x.s.deltaDc)}`).join(', ') || '—'}`,`• 1,000+ DC: ${dc1000.map(x=>`${x.p.nickname} ${fmt(x.s.deltaDc)}`).join(', ') || '—'}`,`• RotW: ${rookie ? `${a.players[rookie.uid]?.nickname || rookie.nickname} ${allPlayers.find(p=>p.uid===rookie.uid)?.streaks?.rookieWeek?.active || 0}` : '—'}`,'',
+                'Streaks:',streakLine('top3Lvl','Δ Lvl - Top 3'),streakLine('top3Cv','Δ CV - Top 3'),streakLine('top3Dc','Δ DC - Top 3'),streakLine('dc1000','1,000+ DC'),streakLine('rookieWeek','RotW'),streakLine('risingStar','Rising Star'),'',
+                ...(recordLines.length ? [recordLines.length > 1 ? 'New Corp Records:' : 'New Corp Record:', ...recordLines, ''] : []),
                 ...(finalWeek ? [
                 `Monthly Awards (${mw0.label}):`,
                 monthlyLine('• MVP',recapMonthly?.mvp,'dcGain',' Δ DC'),monthlyLine('• Speed Runner',recapMonthly?.speedRunner,'lvlGain',' Δ Lvl'),monthlyLine('• Entrepreneurship',recapMonthly?.entrepreneurship,'cvGain',' M Δ CV'),monthlyLine('• Rookie of the Month',recapMonthly?.rookieMonth,'dcGain',' Δ DC'),' ',
