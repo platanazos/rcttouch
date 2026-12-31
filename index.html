@@ -2921,6 +2921,7 @@ html.light .text-violet-100,html.light .text-violet-200,html.light .text-violet-
                     corpId,
                     corpName: meta['Corp Name'],
                     isActive,
+                    onRoster: ['active', 'retired'].includes(String(rInfo['Status'] || '').trim().toLowerCase()),
                     roster: rInfo,
                     birthdayDate,
                     birthdaySource: overrideDate ? 'DOB Override' : 'First MDL Week',
@@ -3998,13 +3999,17 @@ function getEventStatus(now = new Date()) {
             const prevWeek = weeks[weeks.length - 2];
             const nowR = latest?.roster || new Map(), before = prevWeek?.roster || new Map();
             const nameIn = (m, uid) => a.players[uid]?.nickname || m.get(uid);
-            const joined = prevWeek ? [...nowR.keys()].filter(u => !before.has(u)).map(u => nameIn(nowR, u)) : [];
-            const left = [...before.keys()].filter(u => !nowR.has(u)).map(u => nameIn(before, u));
+            // Members whose row is missing/blank for a week but are still Active on the roster have not left
+            const stayed = u => !!a.players[u]?.onRoster;
+            const unlogged = [...before.keys()].filter(u => !nowR.has(u) && stayed(u));
+            const earlier = weeks[weeks.length - 3]?.roster;
+            const joined = prevWeek ? [...nowR.keys()].filter(u => !before.has(u) && !(stayed(u) && earlier?.has(u))).map(u => nameIn(nowR, u)) : [];
+            const left = [...before.keys()].filter(u => !nowR.has(u) && !stayed(u)).map(u => nameIn(before, u));
             const andList = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0];
             const rosterLines = [
                 ...(joined.length ? [`• We welcomed ${andList(joined)} to the corp.`] : []),
                 ...(left.length ? [`• We said goodbye to ${andList(left)}.`] : []),
-                ...(prevWeek && before.size !== nowR.size ? [`• We are now at ${nowR.size} members.`] : [])
+                ...(prevWeek && (joined.length || left.length) ? [`• We are now at ${nowR.size + unlogged.length} members.`] : [])
             ];
             if (!rosterLines.length) rosterLines.push('• No roster changes.');
             const finalWeek = !!mw0 && mw0.week === mw0.total;
@@ -4082,7 +4087,7 @@ function getEventStatus(now = new Date()) {
             const yLo = Math.max(0,(Math.floor(dcMin/yStep)-1)*yStep), yHi = (Math.ceil(dcMax/yStep)+1)*yStep;
             const lx = i => 82+i*(392/Math.max(1,lastWeeks.length-1));
             const yGrid = H => { const ly = v => H-22-(H-34)*(v-yLo)/(yHi-yLo); return Array.from({length:Math.round((yHi-yLo)/yStep)*4+1},(_,i)=>{const v=yLo+i*yStep/4, major=i%4===0, y=ly(v); return `<path d="M58 ${y}H492" stroke="${major?'#8a9bb0':'#c3cfdd'}" stroke-width="${major?.8:.5}"/><path d="M${major?52:55} ${y}H${major?64:61}" stroke="#222" stroke-width=".9"/>${major?`<text x="49" y="${y+3}" text-anchor="end" font-size="9" fill="#111">${v.toLocaleString('en-US')}</text>`:''}`;}).join(''); };
-            const dcSvg = H => { const ly = v => H-22-(H-34)*(v-yLo)/(yHi-yLo); return lastWeeks.length ? `<svg viewBox="0 0 500 ${H}" font-family="Arial" aria-label="Corp DC over the last six weeks">${yGrid(H)}<path d="M58 8V${H-22}H492" fill="none" stroke="#222"/><text transform="translate(10,${H/2-5}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="bold">Δ Donation Count</text><polyline fill="none" stroke="#1414e6" stroke-width="2" points="${lastWeeks.map((x,i)=>`${lx(i)},${ly(x.dc)}`).join(' ')}"/>${lastWeeks.map((x,i)=>`<path d="M${lx(i)} ${H-26}V${H-18}" stroke="#222"/><circle data-wk="${x.ts}" cx="${lx(i)}" cy="${ly(x.dc)}" r="4" fill="#1414e6"/><text data-wk="${x.ts}" x="${lx(i)}" y="${ly(x.dc)-6}" font-size="9" text-anchor="middle" fill="#111">${fmt(x.dc)}</text><text data-wk="${x.ts}" x="${lx(i)}" y="${H-6}" font-size="9" text-anchor="middle" fill="#111">${escapeHtml(String(x.weekStart).replace(/\/\d{4}$/,''))}</text>`).join('')}</svg>` : '<div class="empty">No six-week DC history available</div>'; };
+            const dcSvg = H => { const ly = v => H-22-(H-34)*(v-yLo)/(yHi-yLo); return lastWeeks.length ? `<svg viewBox="0 0 500 ${H}" font-family="Arial" aria-label="Corp DC over the last six weeks">${yGrid(H)}<path d="M58 8V${H-22}H492" fill="none" stroke="#222"/><text transform="translate(10,${H/2-5}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="bold">Δ Donation Count</text><polyline fill="none" stroke="#1414e6" stroke-width="2" points="${lastWeeks.map((x,i)=>`${lx(i)},${ly(x.dc)}`).join(' ')}"/>${lastWeeks.map((x,i)=>`<path d="M${lx(i)} ${H-26}V${H-18}" stroke="#222"/><circle data-wk="${x.ts}" cx="${lx(i)}" cy="${ly(x.dc)}" r="4" fill="#1414e6"/><text data-wk="${x.ts}" x="${lx(i)}" y="${ly(x.dc)-6}" font-size="9" text-anchor="middle" fill="#111">${fmt(x.dc)}</text><text data-wk="${x.ts}" x="${lx(i)}" y="${H-6}" tabindex="0" role="link" style="text-decoration:underline" font-size="9" text-anchor="middle" fill="#111">${escapeHtml(String(x.weekStart).replace(/\/\d{4}$/,''))}</text>`).join('')}</svg>` : '<div class="empty">No six-week DC history available</div>'; };
             renderCorpDashboard.dcSvg = dcSvg;
             const streakDefs = a.streakDefs || [];
             const streakTable = streakRows.filter(x=>streakDefs.some(d=>(x.st[d.key]?.active||0)>0 || (x.st[d.key]?.best||0)>0)).slice(0,40).map(x=>`<tr><td>${playerBtn(x.p.uid,x.p.nickname)}</td><td class="num">${x.st.top3Lvl?.active||0}</td><td class="num">${x.st.top3Cv?.active||0}</td><td class="num">${x.st.top3Dc?.active||0}</td><td class="num">${x.st.dc1000?.active||0}</td><td class="num">${x.st.risingStar?.active||0}</td></tr>`).join('');
@@ -4100,7 +4105,7 @@ function getEventStatus(now = new Date()) {
             const weeklyLists={lvl:{list:topLvl,get:x=>x.s.deltaLvl},cv:{list:topCv,get:x=>x.s.deltaCv},dc:{list:topDc,get:x=>x.s.deltaDc}};
             const dcAll=goalRows.slice().sort((x,y)=>(y.s.deltaDc||0)-(x.s.deltaDc||0));
             const everyone35=k=>snapRows.slice().sort((x,y)=>(y.s[k]||0)-(x.s[k]||0)), wkCap=latestWa?.p35LvlThreshold, wkRookie=x=>wkCap!=null&&x.s.hasPrev&&x.s.prevLvl<=wkCap;
-            const weekly4=()=>`<div class="g3 gw">${boards({lvl:{list:everyone35('deltaLvl'),get:x=>x.s.deltaLvl||0},cv:{list:everyone35('deltaCv'),get:x=>x.s.deltaCv||0},dc:{list:dcAll,get:x=>x.s.deltaDc||0,bold:wkRookie}},40,Infinity).slice(16,-6)}<div><h4 class="lbh">DC Goal</h4>${table(['✓'],dcAll.map(x=>[x.s.dcExempt?'EX':(x.s.deltaDc||0)>=goal?'<span class="yes">Yes</span>':'<span class="no">No</span>']),40)}</div></div>`;
+            const weekly4=()=>`<div class="g3 gw">${boards({lvl:{list:everyone35('deltaLvl').filter(x=>!x.s.wasMaxLvlAtStart),get:x=>x.s.deltaLvl||0},cv:{list:everyone35('deltaCv'),get:x=>x.s.deltaCv||0},dc:{list:dcAll,get:x=>x.s.deltaDc||0,bold:wkRookie}},40,Infinity).slice(16,-6)}<div><h4 class="lbh">DC Goal</h4>${table(['✓'],dcAll.slice(0,40).map(x=>[x.s.dcExempt?'EX':(x.s.deltaDc||0)>=goal?'<span class="yes">Yes</span>':'<span class="no">No</span>']),40)}</div></div>`;
             const month=P.filter(p=>p.isActive).map(p=>{const h=p.history.filter(x=>x.monthKey===mKey&&x.hasPrev);return {p,lvl:sum(h,'deltaLvl'),cv:sum(h,'deltaCv'),dc:sum(h.filter(x=>!x.dcExempt&&!x.retired),'deltaDc')};});
             const monthLists=Object.fromEntries(D.map(d=>[d,{list:month.filter(x=>d!=='dc'||!retiredForMonth(a,x.p,mKey)).filter(x=>d!=='lvl'||!(x.p.history.find(h=>h.monthKey===mKey&&h.hasPrev)?.wasMaxLvlAtStart??x.p.latest.lvl>=999)).sort((x,y)=>y[d]-x[d]),get:x=>x[d]}]));
             const mAw=(a.monthlyAwards||[]).find(m=>m.monthKey===mKey);
@@ -4305,7 +4310,7 @@ function getEventStatus(now = new Date()) {
 #cs-dashboard-capture .cpark em.Final{background:#0f0}
 #cs-dashboard-capture .cpark .cpg{gap:0 3px}
 #cs-dashboard-capture td.low{display:table-cell;background:#f4cccc!important}
-#cs-dashboard-capture [data-go]{cursor:pointer}
+#cs-dashboard-capture [data-go],#cs-dashboard-capture .line-chart [data-wk]{cursor:pointer}
 #cs-dashboard-capture [data-go]:hover{text-decoration:underline;filter:brightness(.93)}
 #cs-dashboard-capture .cpark th{padding:0 2px;font-size:9px}
 #cs-dashboard-capture .cpark td{height:13px;padding:0 2px;font-size:9.5px;overflow:hidden}
@@ -4373,7 +4378,13 @@ function getEventStatus(now = new Date()) {
             link(all(brand, '.brand>div:first-child'), 'dashboard');
             link([...all(brand, '.brand>div:last-child'), ...all(cap, '.evsec .g3>div')], 'site');
             link(all(cap, '.cpark h3'), 'corp-park');
-            all(cap, '[data-wk]').forEach(el => link([el], `corp-overview:weekly:dc:${el.dataset.wk}`));
+            all(cap, '[data-wk]').filter(el => !el.closest('.line-chart')).forEach(el => link([el], `corp-overview:weekly:dc:${el.dataset.wk}`));
+            // The line chart is redrawn on resize, so listen on its container instead of on each point/date
+            all(cap, '.line-chart').forEach(box => {
+                const open = e => { const el = e.target.closest('[data-wk]'); if (el) goFromDashboard(`corp-overview:weekly:dc:${el.dataset.wk}`, monthKey); };
+                box.addEventListener('click', open);
+                box.addEventListener('keydown', e => { if (e.key === 'Enter') open(e); });
+            });
             link([...all(cap, '.linesec h3'), ...all(cap, '.head img[alt="Δ DC – Last 6 Weeks"]')], 'corp-overview:weekly:dc');
             link([cap.children[3]?.querySelector('h3')], 'corp-overview:weekly:dc');
         }
